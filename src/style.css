@@ -48,6 +48,9 @@ table {
 }
 
 td {
-  background-color: white;
   padding: 20px;
+}
+
+.setWayCell {
+  background-color: white;
 }

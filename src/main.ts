@@ -3,7 +3,7 @@ import { Memory } from './memory.ts';
 import { SetAssociativeCache } from './cache.ts';
 import { System, type StepResult, type Op } from './system.ts';
 
-let numCaches = 3;
+let numCaches = 4;
 const memory = new Memory();
 const system = new System(numCaches, memory, 'MOESI');
 
@@ -49,6 +49,7 @@ function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     const body = table.createTBody();
 
     const headerRow = body.insertRow();
+    headerRow.style.backgroundColor = 'white';
     headerRow.insertCell().textContent = "Set/Way";
     headerRow.insertCell().textContent = "State";
     headerRow.insertCell().textContent = "Tag";
@@ -62,17 +63,38 @@ function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     for (let set = 0; set < cache.numSets; set++) {
         for (let way = 0; way < cache.numWays; way++) {
             const foundLine = cache.fetchLineIndicies(set, way);
+
             const data = foundLine.data;
+            const state = foundLine.state;
+            let backgroundColor: string;
 
             const row = body.insertRow();
-            row.insertCell().textContent = `${set}/${way}`;
-            row.insertCell().textContent = foundLine.state;
+
+            const setWayCell = row.insertCell();
+            setWayCell.textContent = `${set}/${way}`;
+            setWayCell.classList.add('setWayCell');
+
+            row.insertCell().textContent = state;
             row.insertCell().textContent = String(foundLine.tag);
 
             data.forEach((value: number) => {
                 const cell = row.insertCell();
                 cell.textContent = String(value);
             })
+
+            if (state == 'M') {
+                backgroundColor = 'red';
+            } else if (state == 'O') {
+                backgroundColor = 'orange'
+            } else if (state == 'E') {
+                backgroundColor = 'green'
+            } else if (state == 'S') {
+                backgroundColor = 'yellow'
+            } else { // If in State I
+                backgroundColor = 'white';
+            }
+
+            row.style.backgroundColor = backgroundColor;
         }
     }
 
