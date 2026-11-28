@@ -34,28 +34,46 @@ h1 {
 
 #cache-container {
   width: 100%;
+  margin-top: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-#cache-buttons {
-  margin: 20px;
-}
-
-#step, #previous, #reset {
+.button {
   width: 100px;
   height: 40px;
-  color: darkblue;
-  background-color: white;
-  border: 1px solid darkblue;
+  font-weight: bold;
   border-radius: 4px;
   cursor: pointer;
 }
 
+#instruction-buttons {
+  margin: 20px;
+}
+
+#step, #previous, #reset {
+  background-color: white;
+  border: 1px solid darkblue;
+}
+
 #step:hover, #previous:hover, #reset:hover {
+  background-color: rgb(107, 107, 107);
+}
+
+#msi, #mesi, #mosi, #moesi {
+  background-color: #6D9F68;
+}
+
+#msi:hover, #mesi:hover, #mosi:hover, #moesi:hover,
+#msiActive, #mesiActive, #mosiActive, #moesiActive {
+  background-color: #C1FFBA;
+}
+
+#cautionMessage {
+  margin: 10px;
   color: white;
-  background-color: darkblue;
+  font-size: 15px;
 }
 
 table {
@@ -67,7 +85,9 @@ table {
 }
 
 td {
-  padding: 20px;
+  height: 50px;
+  width: 80px;
+  text-align: center;
 }
 
 .setWayCell {

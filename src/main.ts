@@ -2,10 +2,12 @@ import './style.css'
 import { Memory } from './memory.ts';
 import { SetAssociativeCache } from './cache.ts';
 import { System, type StepResult, type Op } from './system.ts';
+import { type ProtocolType } from './protocols.ts';
 
 let numCaches = 4;
+let protocol: ProtocolType = 'MSI';
 const memory = new Memory();
-const system = new System(numCaches, memory, 'MOESI');
+const system = new System(numCaches, memory, protocol);
 
 // Hardcoded for now before implementing some user inputted version
 memory.write(0x0000, 12);
@@ -81,6 +83,7 @@ function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
 
             data.forEach((value: number) => {
                 const cell = row.insertCell();
+                cell.classList.add('max-height:10px');
                 cell.textContent = String(value);
             })
 
@@ -104,6 +107,19 @@ function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     return cacheDiv;
 };
 
+function resetSimulator() {
+    memory.clearMemory();
+
+    // Hardcoded for now 
+    memory.write(0x0000, 12);
+    memory.write(0x0004, 14);
+    memory.write(0x0008, 20);
+
+    system.clearCaches();
+    system.load(program);
+    render(null);
+}
+
 const stepButton = document.getElementById("step");
 stepButton!.addEventListener('click', () => {
     // Move Cache through one step in the program
@@ -116,10 +132,7 @@ stepButton!.addEventListener('click', () => {
 
 const resetButton = document.getElementById("reset");
 resetButton!.addEventListener('click', () => {
-    memory.clearMemory();
-    system.clearCaches();
-    system.load(program);
-    render(null);
+    resetSimulator();
 });
 
 const previousButton = document.getElementById("previous");
@@ -136,5 +149,49 @@ previousButton!.addEventListener('click', () => {
 
     render(null);
 })
+
+const msiButton = document.getElementById("msiActive");
+msiButton!.addEventListener('click', () => {
+    msiButton!.id = 'msiActive';
+    mesiButton!.id = 'mesi';
+    mosiButton!.id = 'mosi';
+    moesiButton!.id = 'moesi';
+
+    system.changeProtocol('MSI');
+    resetSimulator();
+});
+
+const mesiButton = document.getElementById("mesi");
+mesiButton!.addEventListener('click', () => {
+    msiButton!.id = 'msi';
+    mesiButton!.id = 'mesiActive';
+    mosiButton!.id = 'mosi';
+    moesiButton!.id = 'moesi';
+
+    system.changeProtocol('MESI');
+    resetSimulator();
+});
+
+const mosiButton = document.getElementById("mosi");
+mosiButton!.addEventListener('click', () => {
+    msiButton!.id = 'msi';
+    mesiButton!.id = 'mesi';
+    mosiButton!.id = 'mosiActive';
+    moesiButton!.id = 'moesi';
+
+    system.changeProtocol('MOSI');
+    resetSimulator();
+});
+
+const moesiButton = document.getElementById("moesi");
+moesiButton!.addEventListener('click', () => {
+    msiButton!.id = 'msi';
+    mesiButton!.id = 'mesi';
+    mosiButton!.id = 'mosi';
+    moesiButton!.id = 'moesiActive';
+
+    system.changeProtocol('MOESI');
+    resetSimulator();
+});
 
 render(null);

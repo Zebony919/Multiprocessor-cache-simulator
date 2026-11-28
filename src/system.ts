@@ -134,6 +134,10 @@ export class System {
         this.caches[this.caches.length] = cache;
     }
 
+    public changeProtocol(protocol: ProtocolType): void {
+        this.protocolType = protocol;
+    }
+
     public load(program: Op[]): void {
         for (let i = 0; i < program.length; i++) {
             this.validateAddress(program[i].address);
