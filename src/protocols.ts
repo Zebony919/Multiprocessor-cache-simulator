@@ -6,7 +6,7 @@ export type ProtocolType = 'MSI' | 'MOSI' | 'MESI' | 'MOESI';
 export function onProcess(state: State, type: 'R' | 'W', protocolType: ProtocolType, sharedByOthers: boolean ): { busMsg: BusMsg, next: State} {
     if (type == 'R') {
         if (state == 'I') {
-            if (sharedByOthers || protocolType == 'MSI') {
+            if (sharedByOthers || protocolType == 'MSI' || protocolType == 'MOSI') {
                 return { busMsg: 'BusRd', next: 'S' };
             } else {
                 return { busMsg: 'BusRd', next: 'E' };
@@ -46,11 +46,13 @@ export function onSnoop(state: State, msg: BusMsg, protocol: ProtocolType): { ne
         }
     } else if (state == 'M' || state == 'O') {
         if (msg == 'BusRd') {
-            if (protocol == 'MSI') {
+            if (protocol == 'MSI' || protocol == 'MESI') {
                 return { next: 'S', supplyData: true, writeBack: true, shared: true };
             } else {
                 return { next: 'O', supplyData: true, writeBack: true, shared: true };
             }
+        } else if (state == 'O' && msg == 'BusUpgr') {
+            return { next: 'I', supplyData: false, writeBack: false, shared: false };
         } else if (msg == 'BusRdX' || msg == 'BusUpgr') {
             return { next: 'I', supplyData: true, writeBack: true, shared: false };
         } 
@@ -61,8 +63,6 @@ export function onSnoop(state: State, msg: BusMsg, protocol: ProtocolType): { ne
         } else if (msg == 'BusRdX') {
             return { next: 'I', supplyData: false, writeBack: false, shared: false };
         }
-    } else if (state == 'O' && msg == 'BusUpgr') {
-        return { next: 'I', supplyData: false, writeBack: false, shared: false };
     }
 
     return { next: state, supplyData: false, writeBack: false, shared: false };

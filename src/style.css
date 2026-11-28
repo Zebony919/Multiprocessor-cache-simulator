@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 * {
   margin: 0;
   padding: 0;
@@ -22,11 +24,12 @@
 
 #caches {
   width: 100%;
-  display: grid;
   place-items: center;
-  grid-template-columns: 1fr 1fr;
+}
 
-  margin-top: 50px;
+h1 {
+  font-size: 2em;
+  font-weight: bold;
 }
 
 #cache-container {
@@ -36,13 +39,29 @@
   align-items: center;
 }
 
+#cache-buttons {
+  margin: 20px;
+}
+
 #step, #previous, #reset {
   width: 100px;
   height: 40px;
+  color: darkblue;
+  background-color: white;
+  border: 1px solid darkblue;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#step:hover, #previous:hover, #reset:hover {
+  color: white;
+  background-color: darkblue;
 }
 
 table {
   background-color: black;
+  border-collapse: separate;
+  border-spacing: 2px;
   padding: 10px;
   margin: 10px;
 }

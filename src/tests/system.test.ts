@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { Memory } from '../memory.ts'
 import { type State, SetAssociativeCache } from '../cache.ts'
 import { System, type Op, type StepResult } from "../system.ts"
+import { type ProtocolType } from '../protocols.ts';
 
 describe('System with NO states', () => {
     let memory: Memory;
@@ -290,6 +291,7 @@ describe('System with states', () => {
             { cacheId: 1, type: 'R', address: 0x0004 },
             { cacheId: 2, type: 'R', address: 0x0004 },
             { cacheId: 2, type: 'W', address: 0x0004, value: 40 },
+            { cacheId: 0, type: 'R', address: 0x0004 },
         ];
 
         system.load(program);
@@ -306,12 +308,16 @@ describe('System with states', () => {
         expect(system.step()).toMatchObject({ hit: true, value: 40 });
         expect(curState(1, 0x0004)).toEqual('I'); // Cache1 reads BusRdX and moves to invalid state
         expect(curState(2, 0x0004)).toEqual('M'); // Cache2 moves to M state after modifying and having dirty data
+        expect(system.step()).toMatchObject({ hit: false, value: 40 });
+        expect(curState(0, 0x0004)).toEqual('S');
+        expect(curState(2, 0x0004)).toEqual('S'); // Cache2 snoops Cache0's read and moves to S since MESI doesn't have State O
     })
 
     test('Owner State behaviour in MOSI', () => {
         system = new System(3, memory, 'MOSI');
 
         program = [
+            { cacheId: 0, type: 'R', address: 0x0000 },
             { cacheId: 0, type: 'W', address: 0x0000, value: 20 },
             { cacheId: 1, type: 'R', address: 0x0000 },
             { cacheId: 0, type: 'W', address: 0x0000, value: 40 },
@@ -320,7 +326,9 @@ describe('System with states', () => {
         ];
 
         system.load(program);
-        expect(system.step()).toMatchObject({ hit: false, value: 20 });
+        expect(system.step()).toMatchObject({ hit: false, value: 12 });
+        expect(curState(0, 0x0000)).toEqual('S'); // Moves to State S on cold read since MOSI has no State E
+        expect(system.step()).toMatchObject({ hit: true, value: 20 });
         expect(curState(0, 0x0000)).toEqual('M');
         expect(system.step()).toMatchObject({ hit: false, value: 20 });
         expect(curState(0, 0x0000)).toEqual('O'); // Cache0 snoops read from Cache1 and supplies data instead
@@ -428,56 +436,94 @@ function randomTrace(rand: () => number, numCaches: number, length: number, addr
     });
 }
 
+const ALLOWED_STATES: Record<ProtocolType, State[]> = {
+    MSI:   ['M', 'S', 'I'],
+    MESI:  ['M', 'E', 'S', 'I'],
+    MOSI:  ['M', 'O', 'S', 'I'],
+    MOESI: ['M', 'O', 'E', 'S', 'I'],
+};
 
-function checkInvariants(system: System, memory: Memory, model: Map<number, number>, addresses: number[], numCaches: number) {
+
+// Lovely tests made by Copilot to ensure the number of each state at any given time is correct :)
+function checkInvariants(
+    system: System,
+    memory: Memory,
+    model: Map<number, number>,
+    addresses: number[],
+    numCaches: number,
+    protocol: ProtocolType,
+    seen: Set<State>,
+) {
     for (const addr of addresses) {
         const expected = model.get(addr) ?? 0;
         const states = Array.from({ length: numCaches }, (_, i) => system.fetchCache(i).getState(addr));
-        const owners = states.filter(s => s === 'M').length;
+        states.forEach(s => seen.add(s));
 
-        // Single writer: an M copy means every other copy is I
-        if (owners > 1) throw new Error(`addr ${addr}: multiple M copies ${states}`);
-        if (owners === 1 && states.some(s => s === 'S'))
-            throw new Error(`addr ${addr}: M coexists with S ${states}`);
+        // Only states that exist in this protocol may appear
+        for (const s of states) {
+            if (!ALLOWED_STATES[protocol].includes(s))
+                throw new Error(`addr ${addr}: state ${s} is illegal in ${protocol} ${states}`);
+        }
+
+        // At most one cache is in a "single owner" state (M, E or O)
+        const ownerLike = states.filter(s => s === 'M' || s === 'E' || s === 'O').length;
+        if (ownerLike > 1) throw new Error(`addr ${addr}: multiple M/E/O copies ${states}`);
+
+        // M or E means every other copy is I
+        const exclusive = states.filter(s => s === 'M' || s === 'E').length;
+        const validCopies = states.filter(s => s !== 'I').length;
+        if (exclusive === 1 && validCopies > 1)
+            throw new Error(`addr ${addr}: M/E coexists with another valid copy ${states}`);
+
+        // (O alongside only S/I follows from the two checks above)
 
         // Every valid copy holds the latest value
         states.forEach((s, i) => {
+            if (s === 'I') return;
             const cache = system.fetchCache(i);
             const line = cache.fetchLineAddress(addr);
-            if (s === 'I') return;
             if (!line)
                 throw new Error(`addr ${addr}: cache ${i} reports ${s} without a valid line`);
             if (line.data[addr % cache.blockSize] !== expected)
                 throw new Error(`addr ${addr}: cache ${i} (${s}) holds stale value`);
         });
 
-        // With no M copy, memory must be current 
-        if (owners === 0 && memory.read(addr) !== expected)
-            throw new Error(`addr ${addr}: memory stale with no owner`);
+        // Memory may only be stale while some cache is in M or O
+        const dirtyOwner = states.some(s => s === 'M' || s === 'O');
+        if (!dirtyOwner && memory.read(addr) !== expected)
+            throw new Error(`addr ${addr}: memory stale with no M/O owner ${states}`);
     }
 }
 
-test('MSI keeps invariants on random traces', () => {
-    const numCaches = 3;
-    const addresses = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+describe.each(['MSI', 'MESI', 'MOSI', 'MOESI'] as ProtocolType[])('%s random traces', (protocol) => {
+    test('keeps invariants', () => {
+        const numCaches = 3;
+        const addresses = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+        const seen = new Set<State>();
 
-    for (let seed = 0; seed < 500; seed++) {
-        const rand = mulberry32(seed);
-        const memory = new Memory();
-        const system = new System(numCaches, memory, 'MSI');
-        const trace = randomTrace(rand, numCaches, 50, addresses);
-        const model = new Map<number, number>();
+        for (let seed = 0; seed < 500; seed++) {
+            const rand = mulberry32(seed);
+            const memory = new Memory();
+            const system = new System(numCaches, memory, protocol);
+            const trace = randomTrace(rand, numCaches, 50, addresses);
+            const model = new Map<number, number>();
 
-        system.load(trace);
-        try {
-            for (const op of trace) {
-                const result = system.step()!;
-                if (op.type === 'W') model.set(op.address, op.value);
-                else expect(result.value).toBe(model.get(op.address) ?? 0);   // reads see the latest write
-                checkInvariants(system, memory, model, addresses, numCaches);
+            system.load(trace);
+            try {
+                for (const op of trace) {
+                    const result = system.step()!;
+                    if (op.type === 'W') model.set(op.address, op.value);
+                    else expect(result.value).toBe(model.get(op.address) ?? 0);
+                    checkInvariants(system, memory, model, addresses, numCaches, protocol, seen);
+                }
+            } catch (e) {
+                throw new Error(`${protocol} seed ${seed} failed: ${(e as Error).message}\ntrace: ${JSON.stringify(trace)}`);
             }
-        } catch (e) {
-            throw new Error(`seed ${seed} failed: ${(e as Error).message}\ntrace: ${JSON.stringify(trace)}`);
         }
-    }
+
+        // The fuzzer must actually reach every state the protocol defines
+        for (const s of ALLOWED_STATES[protocol]) {
+            expect(seen.has(s), `${protocol} never reached state ${s}`).toBe(true);
+        }
+    });
 });

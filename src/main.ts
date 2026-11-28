@@ -35,6 +35,8 @@ function render(lastStep: StepResult | null): void {
     for (let i = 0; i < numCaches; i++) {
         cacheDiv!.appendChild(renderCache(i, system.fetchCache(i)));
     }
+
+    cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
 };
 
 function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
