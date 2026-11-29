@@ -24,6 +24,27 @@ td {
   text-align: center;
 }
 
+#addresses table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 0;
+  padding: 0;
+}
+
+#addresses td {
+  height: 24px;
+  border: 2px solid green;
+  padding: 2px 6px;
+}
+
+#addresses td:first-child {
+  width: 70%;
+}
+
+#addresses td:nth-child(2) {
+  width: 30%;
+}
+
 #app {
   width: 100%;
   min-height: 100vh;
@@ -124,5 +145,10 @@ td {
 #addresses, #instructions {
   width: 90%;
   height: 90%;
+
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: green black;
+
   background-color: black;
 }

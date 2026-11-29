@@ -44,10 +44,19 @@ function render(lastStep: StepResult | null): void {
 
     // Memory Stack render
     const addressDiv = document.getElementById("addresses");
+    addressDiv!.replaceChildren();
+
     let hexAddress;
+    const memoryTable = document.createElement("table");
+    const memoryBody = memoryTable.createTBody();
+
+    const memoryHeader = memoryBody.insertRow();
+    memoryHeader.style.color = "green";
+    memoryHeader.insertCell().textContent = "Address";
+    memoryHeader.insertCell().textContent = "Value";
 
     for (let i = 0; i < memorySize; i++) {
-        let address = document.createElement("p");
+        let memoryRow = memoryBody.insertRow();
 
         if (i < 0x0010) {
             hexAddress = `0x000${i.toString(16).toUpperCase()}`;
@@ -58,12 +67,19 @@ function render(lastStep: StepResult | null): void {
         } else {
             hexAddress = `0x${i.toString(16).toUpperCase()}`;
         }
+
+        const addressCell = memoryRow.insertCell();
+        addressCell.textContent = `${hexAddress}`;
+        addressCell.style.color = "green";
+
+        const valueCell = memoryRow.insertCell();
+        valueCell.textContent = `${memory.read(i)}`;
+        valueCell.style.color = "green";
         
-        address.textContent = `${hexAddress}: ${memory.read(i)}`;
-        address.style.color = 'green';
-        
-        addressDiv!.appendChild(address);
+        memoryTable!.appendChild(memoryRow);
     }
+
+    addressDiv!.appendChild(memoryTable);
 };
 
 function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
