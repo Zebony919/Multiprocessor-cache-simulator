@@ -6,6 +6,7 @@ import { type ProtocolType } from './protocols.ts';
 
 let numCaches = 4;
 let protocol: ProtocolType = 'MSI';
+let memorySize = 0x0020;
 const memory = new Memory();
 const system = new System(numCaches, memory, protocol);
 
@@ -31,6 +32,7 @@ system.load(program);
 
 function render(lastStep: StepResult | null): void {
     // Render current step of whole application
+    // Caches Render
     const cacheDiv = document.getElementById("caches");
     cacheDiv!.replaceChildren();
 
@@ -39,6 +41,29 @@ function render(lastStep: StepResult | null): void {
     }
 
     cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
+
+    // Memory Stack render
+    const addressDiv = document.getElementById("addresses");
+    let hexAddress;
+
+    for (let i = 0; i < memorySize; i++) {
+        let address = document.createElement("p");
+
+        if (i < 0x0010) {
+            hexAddress = `0x000${i.toString(16).toUpperCase()}`;
+        } else if (i < 0x0100) {
+            hexAddress = `0x00${i.toString(16).toUpperCase()}`;
+        } else if (i < 0x1000) {
+            hexAddress = `0x0${i.toString(16).toUpperCase()}`;
+        } else {
+            hexAddress = `0x${i.toString(16).toUpperCase()}`;
+        }
+        
+        address.textContent = `${hexAddress}: ${memory.read(i)}`;
+        address.style.color = 'green';
+        
+        addressDiv!.appendChild(address);
+    }
 };
 
 function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {

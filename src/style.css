@@ -5,10 +5,33 @@
   padding: 0;
 }
 
+h1 {
+  font-size: 2em;
+  font-weight: bold;
+}
+
+table {
+  background-color: black;
+  border-collapse: separate;
+  border-spacing: 2px;
+  padding: 10px;
+  margin: 10px;
+}
+
+td {
+  height: 50px;
+  width: 80px;
+  text-align: center;
+}
+
 #app {
   width: 100%;
   min-height: 100vh;
   background-color: blue;
+}
+
+#main-container {
+  @apply md:flex;
 }
 
 #header {
@@ -22,22 +45,22 @@
   padding-bottom: 10px;
 }
 
-#caches {
-  width: 100%;
-  place-items: center;
-}
-
-h1 {
-  font-size: 2em;
-  font-weight: bold;
-}
-
 #cache-container {
   width: 100%;
   margin-top: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+#caches {
+  width: 100%;
+  padding-left: 20px;
+  place-items: center;
+}
+
+.setWayCell {
+  background-color: white;
 }
 
 .button {
@@ -76,20 +99,30 @@ h1 {
   font-size: 15px;
 }
 
-table {
+#stack-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin: 20px;
+  margin-right: 80px;
+  gap: 20px;
+}
+
+#memory-stack, #instruction-stack {
+  width: 300px;
+  height: 400px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  font-weight: bold;
+  background-color: grey;
+}
+
+#addresses, #instructions {
+  width: 90%;
+  height: 90%;
   background-color: black;
-  border-collapse: separate;
-  border-spacing: 2px;
-  padding: 10px;
-  margin: 10px;
-}
-
-td {
-  height: 50px;
-  width: 80px;
-  text-align: center;
-}
-
-.setWayCell {
-  background-color: white;
 }

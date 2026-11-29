@@ -14,23 +14,39 @@
         <p>Multi-processor Cache Simulator</p>
       </div>
 
-      <div id="cache-container">
-        <div id="caches"></div>
+      <div id="main-container">
+        <div id="cache-container">
+          <div id="caches"></div>
 
-        <div id="instruction-buttons">
-          <button class="button" id="step">Step</button>
-          <button class="button" id="previous">Previous</button>
-          <button class="button" id="reset">Reset</button>
+          <div id="instruction-buttons">
+            <button class="button" id="step">Step</button>
+            <button class="button" id="previous">Previous</button>
+            <button class="button" id="reset">Reset</button>
+          </div>
+
+          <div id="protocol-button">
+            <button class="button" id="msiActive">MSI</button>
+            <button class="button" id="mesi">MESI</button>
+            <button class="button" id="mosi">MOSI</button>
+            <button class="button" id="moesi">MOESI</button>
+          </div>
+
+          <p id="cautionMessage">Caution: Changing protocol will reset program</p>
         </div>
 
-        <div id="protocol-button">
-          <button class="button" id="msiActive">MSI</button>
-          <button class="button" id="mesi">MESI</button>
-          <button class="button" id="mosi">MOSI</button>
-          <button class="button" id="moesi">MOESI</button>
-        </div>
+        <div id="stack-container">
+          <div id="memory-stack">
+            <h2>Memory Stack</h2>
 
-        <p id="cautionMessage">Caution: Changing protocol will reset program</p>
+            <div id="addresses"></div>
+          </div>
+
+          <div id="instruction-stack">
+            <h2>Program</h2>
+
+            <div id="instructions"></div>
+          </div>
+        </div>
       </div>
     </div>
 

@@ -23,7 +23,7 @@ export type Event =
 export class System {
     pc = 0;
     
-    private protocolType
+    private protocolType;
     private mainMemory: Memory;
     private caches: SetAssociativeCache[];
     private program: Op[] = [];
