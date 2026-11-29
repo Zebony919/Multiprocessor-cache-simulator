@@ -26,11 +26,21 @@ const program: Op[] = [
     { cacheId: 2, type: 'W', address: 0x0004, value: 99 },
     { cacheId: 0, type: 'R', address: 0x0000 },
     { cacheId: 2, type: 'W', address: 0x0000, value: 77 },
+    { cacheId: 0, type: 'R', address: 0x0000 },
+    { cacheId: 0, type: 'W', address: 0x0000, value: 15 },
+    { cacheId: 1, type: 'R', address: 0x0000 },
+    { cacheId: 2, type: 'R', address: 0x0000 },
+    { cacheId: 1, type: 'W', address: 0x0000, value: 20 },
+    { cacheId: 2, type: 'R', address: 0x0004 },
+    { cacheId: 0, type: 'R', address: 0x0004 },
+    { cacheId: 2, type: 'W', address: 0x0004, value: 90 },
+    { cacheId: 0, type: 'R', address: 0x0000 },
+    { cacheId: 2, type: 'W', address: 0x001F, value: 70 },
 ];
 
 system.load(program);
 
-function render(lastStep: StepResult | null): void {
+function render(curStep: StepResult | null): void {
     // Render current step of whole application
     // Caches Render
     const cacheDiv = document.getElementById("caches");
@@ -45,8 +55,8 @@ function render(lastStep: StepResult | null): void {
     // Memory Stack render
     const addressDiv = document.getElementById("addresses");
     addressDiv!.replaceChildren();
+    let modifiedRow: HTMLElement | null = null;
 
-    let hexAddress;
     const memoryTable = document.createElement("table");
     const memoryBody = memoryTable.createTBody();
 
@@ -58,28 +68,68 @@ function render(lastStep: StepResult | null): void {
     for (let i = 0; i < memorySize; i++) {
         let memoryRow = memoryBody.insertRow();
 
-        if (i < 0x0010) {
-            hexAddress = `0x000${i.toString(16).toUpperCase()}`;
-        } else if (i < 0x0100) {
-            hexAddress = `0x00${i.toString(16).toUpperCase()}`;
-        } else if (i < 0x1000) {
-            hexAddress = `0x0${i.toString(16).toUpperCase()}`;
-        } else {
-            hexAddress = `0x${i.toString(16).toUpperCase()}`;
+        if (curStep != null) {
+            if (curStep.op.type == 'W' && i == curStep.op.address) {
+                memoryRow.classList.add('modifiedMemory');
+                modifiedRow = memoryRow;
+            }
         }
 
+        memoryRow.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",   
+            inline: "nearest"
+        })
+
+        let hexAddressString: String = hexAddress(i);
+
         const addressCell = memoryRow.insertCell();
-        addressCell.textContent = `${hexAddress}`;
-        addressCell.style.color = "green";
+        addressCell.textContent = `${hexAddressString}`;
 
         const valueCell = memoryRow.insertCell();
         valueCell.textContent = `${memory.read(i)}`;
-        valueCell.style.color = "green";
-        
-        memoryTable!.appendChild(memoryRow);
     }
 
     addressDiv!.appendChild(memoryTable);
+
+    modifiedRow?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",   
+        inline: "nearest"
+    });
+
+    // Instruction stack render
+    const instructionDiv = document.getElementById("instructions");
+    instructionDiv!.replaceChildren();
+    let currentInstruction: HTMLElement | null = null;
+
+    const instructionTable = document.createElement("table");
+    const instructionBody = instructionTable.createTBody();
+
+    for (let i = 0; i < program.length; i++) {
+        const op = program[i];
+        const instructionRow = instructionBody.insertRow();
+
+        if ((i + 1) == system.pc) {
+            instructionRow.classList.add('activeInstruction');
+            currentInstruction = instructionRow;
+        }
+
+        const instructionCell = instructionRow.insertCell();
+
+        if (op.type == 'R') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)}`
+        } else if (op.type == 'W') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)} | Value: ${op.value}`
+        }
+    }
+
+    instructionDiv!.appendChild(instructionTable);
+    currentInstruction?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+    });
 };
 
 function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
@@ -147,6 +197,18 @@ function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     cacheDiv.appendChild(table);
     return cacheDiv;
 };
+
+function hexAddress(address: number): String {
+    if (address < 0x0010) {
+        return `0x000${address.toString(16).toUpperCase()}`;
+    } else if (address < 0x0100) {
+        return `0x00${address.toString(16).toUpperCase()}`;
+    } else if (address < 0x1000) {
+        return `0x0${address.toString(16).toUpperCase()}`;
+    } else {
+        return `0x${address.toString(16).toUpperCase()}`;
+    }
+}
 
 function resetSimulator() {
     memory.clearMemory();
