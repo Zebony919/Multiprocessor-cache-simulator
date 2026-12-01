@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { Memory } from '../memory.ts';
-import { System, type Op } from "../system.ts"
+import { Memory } from '../logic/memory.ts';
+import { System, type Op } from "../logic/system.ts"
 
 test('read and write from memory', () => {
     let data = new Memory();

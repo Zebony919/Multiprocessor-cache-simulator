@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { Memory } from '../memory.ts';
-import { SetAssociativeCache } from '../cache.ts';
+import { Memory } from '../logic/memory.ts';
+import { SetAssociativeCache } from '../logic/cache.ts';
 
 function access(cache: SetAssociativeCache, memory: Memory, address: number, type: 'R' | 'W', value?: number): { hit: boolean, value: number } {
     const hit = cache.fetchLineAddress(address) !== null;

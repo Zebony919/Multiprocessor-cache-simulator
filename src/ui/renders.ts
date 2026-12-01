@@ -1,0 +1,175 @@
+import { memorySize, memory, system, program } from '../main.ts';
+import { numCaches } from './formBuilder.ts';
+import { SetAssociativeCache } from '../logic/cache.ts';
+import { type StepResult } from '../logic/system.ts';
+
+function hexAddress(address: number): String {
+    if (address < 0x0010) {
+        return `0x000${address.toString(16).toUpperCase()}`;
+    } else if (address < 0x0100) {
+        return `0x00${address.toString(16).toUpperCase()}`;
+    } else if (address < 0x1000) {
+        return `0x0${address.toString(16).toUpperCase()}`;
+    } else {
+        return `0x${address.toString(16).toUpperCase()}`;
+    }
+}
+
+export function render(curStep: StepResult | null): void {
+    // Render current step of whole application
+    // Caches Render
+    const cacheDiv = document.getElementById("caches");
+    cacheDiv!.replaceChildren();
+
+    for (let i = 0; i < numCaches; i++) {
+        cacheDiv!.appendChild(renderCache(i, system.fetchCache(i)));
+    }
+
+    cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
+
+    // Memory Stack render
+    const addressDiv = document.getElementById("addresses");
+    addressDiv!.replaceChildren();
+    let modifiedRow: HTMLElement | null = null;
+
+    const memoryTable = document.createElement("table");
+    const memoryBody = memoryTable.createTBody();
+
+    const memoryHeader = memoryBody.insertRow();
+    memoryHeader.style.color = "green";
+    memoryHeader.insertCell().textContent = "Address";
+    memoryHeader.insertCell().textContent = "Value";
+
+    for (let i = 0; i < memorySize; i++) {
+        let memoryRow = memoryBody.insertRow();
+
+        if (curStep != null) {
+            if (curStep.op.type == 'W' && i == curStep.op.address) {
+                memoryRow.classList.add('modifiedMemory');
+                modifiedRow = memoryRow;
+            }
+        }
+
+        memoryRow.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",   
+            inline: "nearest"
+        })
+
+        let hexAddressString: String = hexAddress(i);
+
+        const addressCell = memoryRow.insertCell();
+        addressCell.textContent = `${hexAddressString}`;
+
+        const valueCell = memoryRow.insertCell();
+        valueCell.textContent = `${memory.read(i)}`;
+    }
+
+    addressDiv!.appendChild(memoryTable);
+
+    modifiedRow?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",   
+        inline: "nearest"
+    });
+
+    // Instruction stack render
+    const instructionDiv = document.getElementById("instructions");
+    instructionDiv!.replaceChildren();
+    let currentInstruction: HTMLElement | null = null;
+
+    const instructionTable = document.createElement("table");
+    const instructionBody = instructionTable.createTBody();
+
+    for (let i = 0; i < program.length; i++) {
+        const op = program[i];
+        const instructionRow = instructionBody.insertRow();
+
+        if ((i + 1) == system.pc) {
+            instructionRow.classList.add('activeInstruction');
+            currentInstruction = instructionRow;
+        }
+
+        const instructionCell = instructionRow.insertCell();
+
+        if (op.type == 'R') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)}`
+        } else if (op.type == 'W') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)} | Value: ${op.value}`
+        }
+    }
+
+    instructionDiv!.appendChild(instructionTable);
+    currentInstruction?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+    });
+};
+
+export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
+    // Render a single cache
+    const cacheDiv = document.createElement("div");
+
+    const cacheTitle = document.createElement("h1");
+    cacheTitle.textContent = `Cache ${id}`;
+    cacheDiv.appendChild(cacheTitle);
+
+    const table = document.createElement("table");
+    const body = table.createTBody();
+
+    const headerRow = body.insertRow();
+    headerRow.style.backgroundColor = 'white';
+    headerRow.insertCell().textContent = "Set/Way";
+    headerRow.insertCell().textContent = "State";
+    headerRow.insertCell().textContent = "Tag";
+
+    const dataHeader = document.createElement("td");
+    dataHeader.colSpan = 4;
+    dataHeader.textContent = "Data";
+    dataHeader.style.textAlign = "center";
+    headerRow.appendChild(dataHeader);
+
+    for (let set = 0; set < cache.numSets; set++) {
+        for (let way = 0; way < cache.numWays; way++) {
+            const foundLine = cache.fetchLineIndicies(set, way);
+
+            const data = foundLine.data;
+            const state = foundLine.state;
+            let backgroundColor: string;
+
+            const row = body.insertRow();
+
+            const setWayCell = row.insertCell();
+            setWayCell.textContent = `${set}/${way}`;
+            setWayCell.classList.add('setWayCell');
+
+            row.insertCell().textContent = state;
+            row.insertCell().textContent = String(foundLine.tag);
+
+            data.forEach((value: number) => {
+                const cell = row.insertCell();
+                cell.classList.add('max-height:10px');
+                cell.textContent = String(value);
+            })
+
+            if (state == 'M') {
+                backgroundColor = 'red';
+            } else if (state == 'O') {
+                backgroundColor = 'orange'
+            } else if (state == 'E') {
+                backgroundColor = 'green'
+            } else if (state == 'S') {
+                backgroundColor = 'yellow'
+            } else { // If in State I
+                backgroundColor = 'white';
+            }
+
+            row.style.backgroundColor = backgroundColor;
+        }
+    }
+
+    cacheDiv.appendChild(table);
+    return cacheDiv;
+};
+

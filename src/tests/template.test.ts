@@ -1,6 +1,9 @@
 // Test Templates
 import { expect, test } from 'vitest';
-import { add } from '../template.ts';
+
+function add(x: number, y: number): number {
+    return x + y;
+}
 
 // One Unit test
 test('add numbers', () => {
