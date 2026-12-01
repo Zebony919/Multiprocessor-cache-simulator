@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { Memory } from '../logic/memory.ts'
 import { type State, SetAssociativeCache } from '../logic/cache.ts'
 import { System, type Op, type StepResult } from "../logic/system.ts"
-import { type ProtocolType } from '../protocols.ts';
+import { type ProtocolType } from '../logic/protocols.ts';
 
 describe('System with NO states', () => {
     let memory: Memory;
