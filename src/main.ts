@@ -4,6 +4,7 @@ import { System, type Op } from './logic/system.ts';
 import { type ProtocolType } from './logic/protocols.ts';
 import { render } from './ui/renders.ts';
 import { numCaches } from './ui/formBuilder.ts';
+import './ui/controls.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
@@ -12,6 +13,10 @@ export const system = new System(numCaches, memory, protocol);
 
 // Hardcoded for now before implementing some user inputted version
 memory.write(0x0000, 12);
+memory.write(0x0001, 24);
+memory.write(0x0002, 17);
+memory.write(0x0003, 36);
+
 memory.write(0x0004, 14);
 memory.write(0x0008, 20);
 

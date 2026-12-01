@@ -1,26 +1,6 @@
 import { memory, system, program } from '../main.ts';
 import { render } from './renders.ts';
 
-export function addSliderFormField(parent: HTMLElement, labelText: string, name: string, min: string, max: string): HTMLInputElement {
-    const wrapper = document.createElement("div");
-
-    const label = document.createElement("label");
-    label.textContent = labelText;
-
-    const input = document.createElement("input");
-    input.classList.add('bg-white');
-    input.type = "range";
-    input.min = min;
-    input.max = max;
-    input.name = name;
-    input.style.color = "black";
-
-    wrapper.append(label, input);
-    parent.appendChild(wrapper);
-
-    return input;
-}
-
 export function resetSimulator() {
     memory.clearMemory();
 
