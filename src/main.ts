@@ -210,6 +210,23 @@ function hexAddress(address: number): String {
     }
 }
 
+function addFormField(parent: HTMLElement, labelText: string, name: string, type: string = "text"): HTMLInputElement {
+    const wrapper = document.createElement("div");
+
+    const label = document.createElement("label");
+    label.textContent = labelText;
+
+    const input = document.createElement("input");
+    input.classList.add('bg-white');
+    input.type = type;
+    input.name = name;
+
+    wrapper.append(label, input);
+    parent.appendChild(wrapper);
+
+    return input;
+}
+
 function resetSimulator() {
     memory.clearMemory();
 
@@ -297,11 +314,46 @@ moesiButton!.addEventListener('click', () => {
     resetSimulator();
 });
 
+const newCacheForm = document.getElementById("newCacheForm");
+const formWrapperElement = document.getElementById("formWrapper");
+
+if (!(newCacheForm instanceof HTMLElement)) {
+    throw new Error("Missing #newCacheForm overlay");
+}
+
+if (!(formWrapperElement instanceof HTMLFormElement)) {
+    throw new Error("Missing #formWrapper form");
+}
+
+const formWrapper = formWrapperElement;
+
 const addCacheButton = document.getElementById("addCache");
 addCacheButton?.addEventListener('click', () => {
-    const newCache = new SetAssociativeCache(++numCaches, memory, 4, 2, 2);
-    system.addCache(newCache);
+    formWrapper.replaceChildren();
+    formWrapper.classList.add('new-cache-dialog');
+    
+    const formHeader = document.createElement("h1");
+    formHeader.textContent = "New Cache";
+    formWrapper.appendChild(formHeader);
+
+    addFormField(formWrapper, "Num. Lines: ", "Num. Lines");
+    addFormField(formWrapper, "Blocksize: ", "Blocksize");
+
+    const submitButton = document.createElement("button");
+    submitButton.classList.add('bg-green-900');
+    submitButton.type = "submit";
+    submitButton.textContent = "Add New Cache";
+    formWrapper.appendChild(submitButton);
+
+    newCacheForm.classList.add('is-open');
     render(null);
+})
+
+formWrapper.addEventListener('submit', (event: SubmitEvent) => {
+    event.preventDefault();
+
+    const formData = new FormData(formWrapper);
+    const numOfLines = formData.get("Num. Lines");
 })
 
 render(null);
