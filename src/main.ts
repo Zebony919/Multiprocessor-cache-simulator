@@ -299,9 +299,6 @@ moesiButton!.addEventListener('click', () => {
 
 const addCacheButton = document.getElementById("addCache");
 addCacheButton?.addEventListener('click', () => {
-    const app = document.getElementById("app");
-    const newCacheMenu = document.createElement("div");
-
     const newCache = new SetAssociativeCache(++numCaches, memory, 4, 2, 2);
     system.addCache(newCache);
     render(null);

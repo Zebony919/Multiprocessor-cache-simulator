@@ -84,7 +84,7 @@ export class System {
             if (i == cacheRequester) continue;
 
             const cache = this.caches[i];
-            const { next, supplyData, writeBack, shared } = onSnoop(cache.getState(address), msg, this.protocolType);
+            const { next, writeBack } = onSnoop(cache.getState(address), msg, this.protocolType);
             if (writeBack) {
                 const blockBase = Math.floor(address / cache.blockSize) * cache.blockSize;
                 this.writeBlockToMemory(blockBase, cache.fetchLineAddress(address)!.data);
