@@ -2,6 +2,11 @@ import { memory, system } from '../main.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { render } from './renders.ts';
 
+function addTextFormField(parent: HTMLElement, labelText: string, inputText: string): HTMLInputElement {
+    const input = document.createElement("input");
+    return input;
+}
+
 function addSliderFormField(parent: HTMLElement, labelText: string, name: string, min: string, max: string): HTMLInputElement {
     const wrapper = document.createElement("div");
     wrapper.style.width = "100%";
@@ -12,8 +17,8 @@ function addSliderFormField(parent: HTMLElement, labelText: string, name: string
     input.type = "range";
     input.min = min;
     input.max = max;
-    input.defaultValue = min;
     input.name = name;
+    input.defaultValue = min;
     input.style.color = "black";
 
     const label = document.createElement("label");

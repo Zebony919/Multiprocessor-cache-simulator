@@ -22,7 +22,7 @@ export function render(curStep: StepResult | null): void {
     cacheDiv!.replaceChildren();
 
     for (let i = 0; i < numCaches; i++) {
-        cacheDiv!.appendChild(renderCache(i, system.fetchCache(i)));
+        cacheDiv!.appendChild(renderCache(system.fetchCache(i).cacheId, system.fetchCache(i)));
     }
 
     cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
@@ -110,10 +110,24 @@ export function render(curStep: StepResult | null): void {
 export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     // Render a single cache
     const cacheDiv = document.createElement("div");
+    const cacheHeader = document.createElement("div");
+    cacheHeader.style.display = "flex";
+    cacheHeader.style.justifyContent = "space-between";
+    cacheHeader.style.alignItems = "center";
 
     const cacheTitle = document.createElement("h1");
     cacheTitle.textContent = `Cache ${id}`;
-    cacheDiv.appendChild(cacheTitle);
+    cacheHeader.appendChild(cacheTitle);
+
+    const removeCacheButton = document.createElement("button");
+    removeCacheButton.id = "removeCache";
+    removeCacheButton.textContent = "x";
+
+    removeCacheButton.addEventListener('click', () => {
+        system.removeCache(id);
+        render(null);
+    })
+    cacheHeader.appendChild(removeCacheButton);
 
     const table = document.createElement("table");
     const body = table.createTBody();
@@ -169,6 +183,7 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
         }
     }
 
+    cacheDiv.appendChild(cacheHeader);
     cacheDiv.appendChild(table);
     return cacheDiv;
 };

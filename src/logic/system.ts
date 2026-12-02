@@ -134,6 +134,10 @@ export class System {
         this.caches[this.caches.length] = cache;
     }
 
+    public removeCache(id: number): void {
+        this.caches = this.caches.filter((cache) => cache.cacheId != id);
+    }
+
     public changeProtocol(protocol: ProtocolType): void {
         this.protocolType = protocol;
     }
