@@ -1,6 +1,7 @@
 import { memory, system } from '../main.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { render } from './renders.ts';
+import { resetSimulator } from './controls.ts';
 
 function addSliderFormField(
     parent: HTMLElement,
@@ -156,5 +157,6 @@ editFormWrapper.addEventListener('submit', (event: SubmitEvent) => {
     cache.reconfigure(blocksize, numOfSets, numOfWays);
 
     newCacheForm.classList.remove('is-open');
+    resetSimulator();
     render(null);
 })

@@ -109,7 +109,16 @@ export class SetAssociativeCache {
         // A newly installed clean block is shared until the requesting operation changes its state.
         line.state = 'S';
         line.tag = tag;
-        line.data = [...blockData];
+        
+        for (let i = 0; i < this.blockSize; i++) {
+            const blockdata = blockData[i];
+
+            if (blockdata) {
+                line.data[i] = blockdata;
+            } else {
+                line.data[i] = 0;
+            }
+        }
     }
 
     public fetchLineAddress(address: number): CacheLine | null {
