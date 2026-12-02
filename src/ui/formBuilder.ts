@@ -2,28 +2,14 @@ import { memory, system } from '../main.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { render } from './renders.ts';
 
-function addTextFormField(parent: HTMLElement, labelText: string, inputText: string, name: string): HTMLInputElement {
-    const wrapper = document.createElement("div");
-    wrapper.style.width = "100%";
-    wrapper.style.padding = "15px";
-    
-    const input = document.createElement("input");
-    input.classList.add('bg-white');
-    input.type = "text";
-    input.textContent = inputText;
-    input.name = name;
-    input.style.borderRadius = "5px";
-
-    const label = document.createElement("label");
-    label.textContent = labelText;
-
-    wrapper.append(label, input);
-    parent.append(wrapper);
-
-    return input;
-}
-
-function addSliderFormField(parent: HTMLElement, labelText: string, name: string, min: string, max: string): HTMLInputElement {
+function addSliderFormField(
+    parent: HTMLElement,
+    labelText: string,
+    name: string,
+    min: string,
+    max: string,
+    initialValue: number = Number(min)
+): HTMLInputElement {
     const wrapper = document.createElement("div");
     wrapper.style.width = "100%";
     wrapper.style.padding = "15px";
@@ -34,7 +20,7 @@ function addSliderFormField(parent: HTMLElement, labelText: string, name: string
     input.min = min;
     input.max = max;
     input.name = name;
-    input.defaultValue = min;
+    input.defaultValue = String(initialValue);
     input.style.color = "black";
 
     const label = document.createElement("label");
@@ -52,41 +38,45 @@ function addSliderFormField(parent: HTMLElement, labelText: string, name: string
 
 export let numCaches = 4;
 const newCacheForm = document.getElementById("newCacheForm");
-const formWrapperElement = document.getElementById("formWrapper");
+const formWrapperElement = document.getElementById("newCacheFormWrapper");
+const editFormWrapperElement = document.getElementById("editCacheFormWrapper");
 
 if (!(newCacheForm instanceof HTMLElement)) {
     throw new Error("Missing #newCacheForm overlay");
 }
 
 if (!(formWrapperElement instanceof HTMLFormElement)) {
-    throw new Error("Missing #formWrapper form");
+    throw new Error("Missing #newCacheFormWrapper form");
 }
 
-const cancelButton = document.createElement("button");
-cancelButton.classList.add('bg-red-500');
-cancelButton.id = "cancelButton";
-cancelButton.type = "button";
-cancelButton.textContent = "Cancel";
-cancelButton.style.margin = "10px";
-cancelButton.style.padding = "10px";
-cancelButton.style.cursor = "pointer";
+if (!(editFormWrapperElement instanceof HTMLFormElement)) {
+    throw new Error("Missing #editCacheFormWrapper form");
+}
 
-const formWrapper = formWrapperElement;
-
-const addCacheButton = document.getElementById("addCache");
-addCacheButton?.addEventListener('click', () => {
-    formWrapper.replaceChildren();
-    formWrapper.classList.add('new-cache-dialog');
+export function renderForm(title: string, submitText: string, cache?: SetAssociativeCache): void {
+    const targetForm = cache ? editFormWrapper : formWrapper;
+    const inactiveForm = cache ? formWrapper : editFormWrapper;
+    inactiveForm.replaceChildren();
+    inactiveForm.classList.remove('new-cache-dialog');
+    targetForm.replaceChildren();
+    targetForm.classList.add('new-cache-dialog');
     
     const formHeader = document.createElement("h1");
-    formHeader.textContent = "New Cache";
+    formHeader.textContent = title;
     formHeader.style.textAlign = "center";
-    formWrapper.appendChild(formHeader);
+    targetForm.appendChild(formHeader);
 
-    addTextFormField(formWrapper, "Cache Name: ", "something", "cacheName");
-    addSliderFormField(formWrapper, "Num. Sets: ", "Num. Sets", "1", "10");
-    addSliderFormField(formWrapper, "Num. Ways: ", "Num. Ways", "1", "10");
-    addSliderFormField(formWrapper, "Blocksize: ", "Blocksize", "1", "10");
+    addSliderFormField(targetForm, "Num. Sets: ", "Num. Sets", "1", "10", cache?.numSets);
+    addSliderFormField(targetForm, "Num. Ways: ", "Num. Ways", "1", "10", cache?.numWays);
+    addSliderFormField(targetForm, "Blocksize: ", "Blocksize", "1", "10", cache?.blockSize);
+
+    if (cache) {
+        const cacheIdInput = document.createElement("input");
+        cacheIdInput.type = "hidden";
+        cacheIdInput.name = "cacheId";
+        cacheIdInput.value = String(cache.cacheId);
+        targetForm.appendChild(cacheIdInput);
+    }
 
     const formButtonDiv = document.createElement("div");
     formButtonDiv.style.width = "100%";
@@ -99,15 +89,32 @@ addCacheButton?.addEventListener('click', () => {
     submitButton.classList.add('bg-green-900');
     submitButton.id = "submitButton";
     submitButton.type = "submit";
-    submitButton.textContent = "Add New Cache";
+    submitButton.textContent = submitText;
     submitButton.style.margin = "10px";
     submitButton.style.padding = "10px";
     submitButton.style.cursor = "pointer";
     formButtonDiv.appendChild(submitButton);
 
-    formWrapper.appendChild(formButtonDiv);
-    newCacheForm.classList.add('is-open');
+    targetForm.appendChild(formButtonDiv);
+    newCacheForm!.classList.add('is-open');
     render(null);
+}
+
+const cancelButton = document.createElement("button");
+cancelButton.classList.add('bg-red-500');
+cancelButton.id = "cancelButton";
+cancelButton.type = "button";
+cancelButton.textContent = "Cancel";
+cancelButton.style.margin = "10px";
+cancelButton.style.padding = "10px";
+cancelButton.style.cursor = "pointer";
+
+const formWrapper = formWrapperElement;
+const editFormWrapper = editFormWrapperElement;
+
+const addCacheButton = document.getElementById("addCache");
+addCacheButton?.addEventListener('click', () => {
+    renderForm("New Cache", "Add new cache");
 })
 
 cancelButton.addEventListener('click', () => {
@@ -128,3 +135,26 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     render(null);
 })
 
+editFormWrapper.addEventListener('submit', (event: SubmitEvent) => {
+    event.preventDefault();
+
+    const formData = new FormData(editFormWrapper);
+    const cacheIdValue = formData.get("cacheId");
+    if (typeof cacheIdValue !== "string" || cacheIdValue.trim() === "") {
+        throw new Error("Edit form is missing a cache ID");
+    }
+
+    const cacheId = Number(cacheIdValue);
+    const cache = system.fetchCache(cacheId);
+    if (!cache || cache.cacheId !== cacheId) {
+        throw new RangeError(`Cache ${cacheId} does not exist`);
+    }
+
+    const numOfSets = Number(formData.get("Num. Sets"));
+    const numOfWays = Number(formData.get("Num. Ways"));
+    const blocksize = Number(formData.get("Blocksize"));
+    cache.reconfigure(blocksize, numOfSets, numOfWays);
+
+    newCacheForm.classList.remove('is-open');
+    render(null);
+})

@@ -30,6 +30,18 @@ describe('System with NO states', () => {
         expect(() => system.load(program)).toThrow(RangeError);
     })
 
+    test('Removing a cache reindexes all remaining cache IDs', () => {
+        system = new System(4, memory, 'MSI');
+        const caches = Array.from({ length: 4 }, (_, id) => system.fetchCache(id));
+
+        system.removeCache(1);
+
+        expect(system.fetchCache(0)).toBe(caches[0]);
+        expect(system.fetchCache(1)).toBe(caches[2]);
+        expect(system.fetchCache(2)).toBe(caches[3]);
+        expect([0, 1, 2].map((id) => system.fetchCache(id).cacheId)).toEqual([0, 1, 2]);
+    })
+
     test('System can execute small program (no states)', () => {
         memory.write(0x0000, 12);
 

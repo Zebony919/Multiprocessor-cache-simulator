@@ -49,6 +49,12 @@ export class System {
         }
     }
 
+    private reorderID(): void {
+        for (let i = 0; i < this.caches.length; i++) {
+            this.caches[i].cacheId = i;
+        }
+    }
+
     // Finds the missed data in either another cache or memory as last resort
     private fetchBlock(address: number, cacheId: number): number[] {
         for (let i = 0; i < this.caches.length; i++) {
@@ -132,10 +138,15 @@ export class System {
 
     public addCache(cache: SetAssociativeCache): void {
         this.caches[this.caches.length] = cache;
+        this.reorderID();
     }
 
     public removeCache(id: number): void {
-        this.caches = this.caches.filter((cache) => cache.cacheId != id);
+        const cacheIndex = this.caches.findIndex((cache) => cache.cacheId === id);
+        if (cacheIndex === -1) return;
+
+        this.caches.splice(cacheIndex, 1);
+        this.reorderID();
     }
 
     public changeProtocol(protocol: ProtocolType): void {

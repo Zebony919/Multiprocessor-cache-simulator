@@ -21,9 +21,21 @@ export class SetAssociativeCache {
     sets: CacheLine[][];
 
     private readonly memory: Memory;
-    private readonly nextWay: number[];
+    private nextWay: number[];
 
     constructor(id: number, memory: Memory, blockSize: number, numSets: number, numWays: number) {
+        SetAssociativeCache.validateDimensions(blockSize, numSets, numWays);
+
+        this.cacheId = id;
+        this.memory = memory;
+        this.blockSize = blockSize;
+        this.numSets = numSets;
+        this.numWays = numWays;
+        this.nextWay = Array<number>(numSets).fill(0);
+        this.sets = this.createEmptySets();
+    }
+
+    private static validateDimensions(blockSize: number, numSets: number, numWays: number): void {
         if (!Number.isInteger(blockSize) || blockSize <= 0) {
             throw new RangeError('blockSize must be a positive integer');
         }
@@ -33,19 +45,15 @@ export class SetAssociativeCache {
         if (!Number.isInteger(numWays) || numWays <= 0) {
             throw new RangeError('numWays must be a positive integer');
         }
+    }
 
-        this.cacheId = id;
-        this.memory = memory;
-        this.blockSize = blockSize;
-        this.numSets = numSets;
-        this.numWays = numWays;
-        this.nextWay = Array<number>(numSets).fill(0);
-        this.sets = Array.from({ length: numSets }, () =>
-            (Array.from({ length: numWays }, () => ({
+    private createEmptySets(): CacheLine[][] {
+        return Array.from({ length: this.numSets }, () =>
+            Array.from({ length: this.numWays }, () => ({
                 state: 'I',
                 tag: 0,
                 data: Array<number>(this.blockSize).fill(0)
-            })))
+            }))
         );
     }
 
@@ -127,13 +135,29 @@ export class SetAssociativeCache {
     }
 
     public clearCache(): void {
-        this.sets = Array.from({ length: this.numSets }, () =>
-            (Array.from({ length: this.numWays }, () => ({
-                state: 'I',
-                tag: 0,
-                data: Array<number>(this.blockSize).fill(0)
-            })))
-        );
+        this.sets = this.createEmptySets();
+    }
+
+    public reconfigure(blockSize: number, numSets: number, numWays: number): void {
+        SetAssociativeCache.validateDimensions(blockSize, numSets, numWays);
+
+        for (let setIndex = 0; setIndex < this.numSets; setIndex++) {
+            for (const line of this.sets[setIndex]) {
+                if (line.state !== 'M' && line.state !== 'O') continue;
+
+                const oldBlockNumber = line.tag * this.numSets + setIndex;
+                const oldBlockBase = oldBlockNumber * this.blockSize;
+                for (let offset = 0; offset < this.blockSize; offset++) {
+                    this.memory.write(oldBlockBase + offset, line.data[offset]);
+                }
+            }
+        }
+
+        this.blockSize = blockSize;
+        this.numSets = numSets;
+        this.numWays = numWays;
+        this.nextWay = Array<number>(numSets).fill(0);
+        this.clearCache();
     }
 
     public read(address: number): CacheResult {

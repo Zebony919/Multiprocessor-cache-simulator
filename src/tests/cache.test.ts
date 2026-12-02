@@ -66,6 +66,23 @@ describe('SetAssociativeCache', () => {
         expect(memory.read(0x0001)).toBe(10);
     });
 
+    test('reconfigures dimensions and writes dirty blocks back to memory', () => {
+        const memory = new Memory();
+        const cache = new SetAssociativeCache(0, memory, 2, 2, 1);
+        cache.install(0, [10, 11]);
+        cache.write(1, 99);
+
+        cache.reconfigure(4, 3, 2);
+
+        expect(cache.blockSize).toBe(4);
+        expect(cache.numSets).toBe(3);
+        expect(cache.numWays).toBe(2);
+        expect(cache.sets).toHaveLength(3);
+        expect(cache.sets[0]).toHaveLength(2);
+        expect(cache.getState(0)).toBe('I');
+        expect(memory.read(1)).toBe(99);
+    });
+
     test('replaces a direct-mapped block', () => {
         const memory = new Memory();
         const cache = new SetAssociativeCache(0, memory, 2, 2, 1);

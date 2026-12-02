@@ -1,5 +1,5 @@
 import { memorySize, memory, system, program } from '../main.ts';
-import { numCaches } from './formBuilder.ts';
+import { numCaches, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type StepResult } from '../logic/system.ts';
 
@@ -22,7 +22,7 @@ export function render(curStep: StepResult | null): void {
     cacheDiv!.replaceChildren();
 
     for (let i = 0; i < numCaches; i++) {
-        cacheDiv!.appendChild(renderCache(system.fetchCache(i).cacheId, system.fetchCache(i)));
+        cacheDiv!.appendChild(renderCache(i, system.fetchCache(i)));
     }
 
     cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
@@ -119,6 +119,19 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     cacheTitle.textContent = `Cache ${id}`;
     cacheHeader.appendChild(cacheTitle);
 
+    const cacheButtons = document.createElement("div");
+    cacheButtons.style.display = "flex";
+    cacheButtons.style.gap = "20px";
+
+    const editCacheButton = document.createElement("button");
+    editCacheButton.id = "editCache";
+    editCacheButton.textContent = "Edit";
+
+    editCacheButton.addEventListener('click', () => {
+        renderForm("Edit Cache", "Submit", cache);
+    })
+    cacheButtons.appendChild(editCacheButton);
+
     const removeCacheButton = document.createElement("button");
     removeCacheButton.id = "removeCache";
     removeCacheButton.textContent = "x";
@@ -127,7 +140,9 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
         system.removeCache(id);
         render(null);
     })
-    cacheHeader.appendChild(removeCacheButton);
+    cacheButtons.appendChild(removeCacheButton);
+
+    cacheHeader.appendChild(cacheButtons);
 
     const table = document.createElement("table");
     const body = table.createTBody();
