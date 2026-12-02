@@ -44,5 +44,4 @@ export const program: Op[] = [
 ];
 
 system.load(program);
-
 render(null);

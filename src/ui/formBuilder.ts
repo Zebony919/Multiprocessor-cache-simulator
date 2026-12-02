@@ -2,8 +2,24 @@ import { memory, system } from '../main.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { render } from './renders.ts';
 
-function addTextFormField(parent: HTMLElement, labelText: string, inputText: string): HTMLInputElement {
+function addTextFormField(parent: HTMLElement, labelText: string, inputText: string, name: string): HTMLInputElement {
+    const wrapper = document.createElement("div");
+    wrapper.style.width = "100%";
+    wrapper.style.padding = "15px";
+    
     const input = document.createElement("input");
+    input.classList.add('bg-white');
+    input.type = "text";
+    input.textContent = inputText;
+    input.name = name;
+    input.style.borderRadius = "5px";
+
+    const label = document.createElement("label");
+    label.textContent = labelText;
+
+    wrapper.append(label, input);
+    parent.append(wrapper);
+
     return input;
 }
 
@@ -46,6 +62,15 @@ if (!(formWrapperElement instanceof HTMLFormElement)) {
     throw new Error("Missing #formWrapper form");
 }
 
+const cancelButton = document.createElement("button");
+cancelButton.classList.add('bg-red-500');
+cancelButton.id = "cancelButton";
+cancelButton.type = "button";
+cancelButton.textContent = "Cancel";
+cancelButton.style.margin = "10px";
+cancelButton.style.padding = "10px";
+cancelButton.style.cursor = "pointer";
+
 const formWrapper = formWrapperElement;
 
 const addCacheButton = document.getElementById("addCache");
@@ -58,18 +83,35 @@ addCacheButton?.addEventListener('click', () => {
     formHeader.style.textAlign = "center";
     formWrapper.appendChild(formHeader);
 
+    addTextFormField(formWrapper, "Cache Name: ", "something", "cacheName");
     addSliderFormField(formWrapper, "Num. Sets: ", "Num. Sets", "1", "10");
     addSliderFormField(formWrapper, "Num. Ways: ", "Num. Ways", "1", "10");
     addSliderFormField(formWrapper, "Blocksize: ", "Blocksize", "1", "10");
 
+    const formButtonDiv = document.createElement("div");
+    formButtonDiv.style.width = "100%";
+    formButtonDiv.style.display = "flex";
+    formButtonDiv.style.justifyContent = "center";
+
+    formButtonDiv.appendChild(cancelButton);
+
     const submitButton = document.createElement("button");
     submitButton.classList.add('bg-green-900');
+    submitButton.id = "submitButton";
     submitButton.type = "submit";
     submitButton.textContent = "Add New Cache";
-    formWrapper.appendChild(submitButton);
+    submitButton.style.margin = "10px";
+    submitButton.style.padding = "10px";
+    submitButton.style.cursor = "pointer";
+    formButtonDiv.appendChild(submitButton);
 
+    formWrapper.appendChild(formButtonDiv);
     newCacheForm.classList.add('is-open');
     render(null);
+})
+
+cancelButton.addEventListener('click', () => {
+    newCacheForm.classList.remove('is-open');
 })
 
 formWrapper.addEventListener('submit', (event: SubmitEvent) => {
@@ -85,3 +127,4 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     newCacheForm.classList.remove('is-open');
     render(null);
 })
+

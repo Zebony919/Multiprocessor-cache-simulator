@@ -6,6 +6,10 @@ export function resetSimulator() {
 
     // Hardcoded for now 
     memory.write(0x0000, 12);
+    memory.write(0x0001, 24);
+    memory.write(0x0002, 17);
+    memory.write(0x0003, 36);
+
     memory.write(0x0004, 14);
     memory.write(0x0008, 20);
 
