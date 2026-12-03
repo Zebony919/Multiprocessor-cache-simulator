@@ -13,6 +13,7 @@ export function resetSimulator() {
     memory.write(0x0004, 14);
     memory.write(0x0008, 20);
 
+    system.clearEventList();
     system.clearCaches();
     system.load(program);
     render(null);
@@ -24,6 +25,7 @@ stepButton!.addEventListener('click', () => {
     const curStep = system.step();
 
     if (curStep != null) {
+        system.addEventList(curStep.events);
         render(curStep);
     }
 });
@@ -36,13 +38,13 @@ resetButton!.addEventListener('click', () => {
 const previousButton = document.getElementById("previous");
 previousButton!.addEventListener('click', () => {
     // move back one step in the program by resetting and running n - 1 steps
-    const oldPc = system.pc;
+    const stepsToReplay = system.pc - 1;
 
-    system.clearCaches();
-    system.load(program);
+    resetSimulator();
 
-    for (let i = 0; i < oldPc - 1; i++) {
-        system.step();
+    for (let i = 0; i < stepsToReplay; i++) {
+        const curStep = system.step();
+        if (curStep) system.addEventList(curStep.events);
     }
 
     render(null);

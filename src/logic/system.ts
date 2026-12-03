@@ -10,11 +10,11 @@ export type StepResult = {
     op: Op,
     value ?: number | null,
     hit: boolean,
-    events?: Event[];
+    events: Event[];
 }
 
 export type Event =
-    { type: 'bus'; from: number; message: 'BusRd' | 'BusRdX' | 'BusUpgr' }
+    { type: 'bus'; cpu: number; address: number; message: Exclude<BusMsg, 'None'> }
   | { type: 'stateChange'; cpu: number; address: number; from: State; to: State }
   | { type: 'flush'; cpu: number; address: number }
   | { type: 'memoryWrite'; address: number; value: number }
@@ -22,6 +22,7 @@ export type Event =
 
 export class System {
     pc = 0;
+    allEvents: Event[][] = [];
     
     private protocolType;
     private mainMemory: Memory;
@@ -37,12 +38,6 @@ export class System {
         )
     }
 
-    private writeBlockToMemory(address: number, block: number[]): void {
-        for (let i = 0; i < block.length; i++) {
-            this.mainMemory.write(address + i, block[i]);
-        }
-    }
-
     private validateAddress(address: number): void {
         if (!Number.isInteger(address) || address < 0) {
             throw new RangeError("Address must be a positive integer!")
@@ -56,21 +51,26 @@ export class System {
     }
 
     // Finds the missed data in either another cache or memory as last resort
-    private fetchBlock(address: number, cacheId: number): number[] {
+    private fetchBlock(address: number, cacheId: number): { block: number[]; source: 'memory' | number } {
         for (let i = 0; i < this.caches.length; i++) {
             if (i == cacheId) continue;
 
             const line = this.caches[i].fetchLineAddress(address);
-            if (line) return line.data;
+            if (line) return { block: line.data, source: i };
         }
 
         const { blockSize } = this.caches[cacheId];
         const base = Math.floor(address / blockSize) * blockSize;
-        return Array.from({ length: blockSize }, (_, i) => this.mainMemory.read(base + i));
+        return {
+            block: Array.from({ length: blockSize }, (_, i) => this.mainMemory.read(base + i)),
+            source: 'memory',
+        };
     }
 
-    private sharedByOthers(address: number): boolean {
+    private sharedByOthers(address: number, cacheRequester: number): boolean {
         for (let i = 0; i < this.caches.length; i++) {
+            if (i == cacheRequester) continue;
+
             const foundLine = this.caches[i].fetchLineAddress(address);
 
             if (foundLine) {
@@ -85,15 +85,45 @@ export class System {
     }
 
     // Update every version of an address in each cache
-    private broadcast(msg: BusMsg, address: number, cacheRequester: number): void {
+    private broadcast(msg: BusMsg, address: number, cacheRequester: number, results: StepResult): void {
         for (let i = 0; i < this.caches.length; i++) {
             if (i == cacheRequester) continue;
 
             const cache = this.caches[i];
-            const { next, writeBack } = onSnoop(cache.getState(address), msg, this.protocolType);
+            const state = cache.getState(address);
+            const { next, writeBack } = onSnoop(state, msg, this.protocolType);
+
             if (writeBack) {
                 const blockBase = Math.floor(address / cache.blockSize) * cache.blockSize;
-                this.writeBlockToMemory(blockBase, cache.fetchLineAddress(address)!.data);
+                const line = cache.fetchLineAddress(address);
+                if (!line) throw new Error(`Cache ${cache.cacheId} cannot write back an absent line`);
+
+                results.events.push({
+                    type: 'flush',
+                    cpu: cache.cacheId,
+                    address: blockBase,
+                });
+
+                for (let offset = 0; offset < line.data.length; offset++) {
+                    const memoryAddress = blockBase + offset;
+                    const value = line.data[offset];
+                    this.mainMemory.write(memoryAddress, value);
+                    results.events.push({
+                        type: 'memoryWrite',
+                        address: memoryAddress,
+                        value,
+                    });
+                }
+            }
+
+            if (state !== next) {
+                results.events.push({
+                    type: 'stateChange',
+                    cpu: cache.cacheId,
+                    address,
+                    from: state,
+                    to: next,
+                });
             }
 
             cache.setState(address, next);
@@ -101,24 +131,39 @@ export class System {
     }
 
     private execute(instruction: Op): StepResult {
+        const results: StepResult = {
+            op: instruction,
+            hit: false,
+            events: [],
+        }
+
         const cache = this.caches[instruction.cacheId];
         const hit = cache.fetchLineAddress(instruction.address) != null;
         const state = this.caches[instruction.cacheId].getState(instruction.address);
 
-        const shared = this.sharedByOthers(instruction.address);
+        const shared = this.sharedByOthers(instruction.address, instruction.cacheId);
         const { busMsg, next } = onProcess(state, instruction.type, this.protocolType, shared);
 
         if (busMsg != 'None') {
-            this.broadcast(busMsg, instruction.address, instruction.cacheId);
+            results.events.push({
+                type: 'bus',
+                cpu: instruction.cacheId,
+                address: instruction.address,
+                message: busMsg,
+            });
+            this.broadcast(busMsg, instruction.address, instruction.cacheId, results);
         }
 
         if (!hit) {
-            cache.install(instruction.address, this.fetchBlock(instruction.address, instruction.cacheId));
-        }
+            const { block, source } = this.fetchBlock(instruction.address, instruction.cacheId);
+            cache.install(instruction.address, block);
 
-        const results: StepResult = {
-            op: instruction,
-            hit: false,
+            results.events.push({
+                type: 'fill',
+                cpu: instruction.cacheId,
+                address: instruction.address,
+                source,
+            });
         }
 
         const value = instruction.type == 'R'
@@ -129,6 +174,13 @@ export class System {
         results.hit = hit;
 
         cache.setState(instruction.address, next);
+        results.events.push({
+            type: 'stateChange',
+            cpu: instruction.cacheId,
+            address: instruction.address,
+            from: state,
+            to: next,
+        });
         return results;
     }
 
@@ -147,6 +199,18 @@ export class System {
 
         this.caches.splice(cacheIndex, 1);
         this.reorderID();
+    }
+
+    public addEventList(event: Event[]): void {
+        this.allEvents[this.allEvents.length] = event;
+    }
+
+    public removeEventList(index: number): void {
+        this.allEvents.splice(index, 1);
+    }
+
+    public clearEventList(): void {
+        this.allEvents = [];
     }
 
     public changeProtocol(protocol: ProtocolType): void {

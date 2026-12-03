@@ -1,7 +1,8 @@
 import { memorySize, memory, system, program } from '../main.ts';
 import { numCaches, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
-import { type StepResult } from '../logic/system.ts';
+import { type Event, type StepResult } from '../logic/system.ts';
+import { resetSimulator } from './controls.ts';
 
 function hexAddress(address: number): String {
     if (address < 0x0010) {
@@ -12,6 +13,19 @@ function hexAddress(address: number): String {
         return `0x0${address.toString(16).toUpperCase()}`;
     } else {
         return `0x${address.toString(16).toUpperCase()}`;
+    }
+}
+
+function scrollWithin(container: HTMLElement, target: HTMLElement): void {
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const visibleTop = containerRect.top + container.clientTop;
+    const visibleBottom = visibleTop + container.clientHeight;
+
+    if (targetRect.top < visibleTop) {
+        container.scrollTop -= visibleTop - targetRect.top;
+    } else if (targetRect.bottom > visibleBottom) {
+        container.scrollTop += targetRect.bottom - visibleBottom;
     }
 }
 
@@ -50,12 +64,6 @@ export function render(curStep: StepResult | null): void {
             }
         }
 
-        memoryRow.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest",   
-            inline: "nearest"
-        })
-
         let hexAddressString: String = hexAddress(i);
 
         const addressCell = memoryRow.insertCell();
@@ -67,11 +75,7 @@ export function render(curStep: StepResult | null): void {
 
     addressDiv!.appendChild(memoryTable);
 
-    modifiedRow?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",   
-        inline: "nearest"
-    });
+    if (addressDiv && modifiedRow) scrollWithin(addressDiv, modifiedRow);
 
     // Instruction stack render
     const instructionDiv = document.getElementById("instructions");
@@ -100,12 +104,44 @@ export function render(curStep: StepResult | null): void {
     }
 
     instructionDiv!.appendChild(instructionTable);
-    currentInstruction?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "nearest",
-    });
+    if (currentInstruction) scrollWithin(instructionDiv!, currentInstruction);
+
+    // Event Log render
+    const eventContent = document.getElementById("eventContent");
+    if (eventContent) {
+        eventContent.replaceChildren();
+        for (let i = 0; i < system.allEvents.length; i++) {
+            const curEvents = system.allEvents[i];
+            const stepHeading = document.createElement('p');
+            stepHeading.textContent = `Step ${i + 1}`;
+            eventContent.appendChild(stepHeading);
+
+            for (let j = 0; j < curEvents.length; j++) {
+                const event = curEvents[j];
+                const newLog = document.createElement('p');
+
+                newLog.textContent = describeEvent(event);
+                eventContent.appendChild(newLog);
+            }
+        }
+    }
 };
+
+function describeEvent(event: Event): string {
+    if (event.type === 'bus') {
+        return `Cache ${event.cpu} broadcasts ${event.message} for ${hexAddress(event.address)}`;
+    } else if (event.type === 'stateChange') {
+        return `Cache ${event.cpu} state ${event.from} -> ${event.to} at ${hexAddress(event.address)}`;
+    } else if (event.type === 'flush') {
+        return `Cache ${event.cpu} writes back the block at ${hexAddress(event.address)}`;
+    } else if (event.type === 'memoryWrite') {
+        return `Memory ${hexAddress(event.address)} <- ${event.value}`;
+    }
+
+    return `Cache ${event.cpu} fills ${hexAddress(event.address)} from ${
+        event.source === 'memory' ? 'memory' : `Cache ${event.source}`
+    }`;
+}
 
 export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     // Render a single cache
@@ -138,6 +174,7 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
 
     removeCacheButton.addEventListener('click', () => {
         system.removeCache(id);
+        resetSimulator();
         render(null);
     })
     cacheButtons.appendChild(removeCacheButton);

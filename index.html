@@ -20,40 +20,50 @@
       </div>
 
       <div id="main-container">
-        <div id="cache-container">
-          <div id="caches"></div>
+        <div id="cacheANDstacks">
+          <div id="cache-container">
+            <div id="caches"></div>
 
-          <div id="addCache-container">
-            <button id="addCache">Add Cache</button>
+            <div id="addCache-container">
+              <button id="addCache">Add Cache</button>
+            </div>
+
+            <div id="instruction-buttons">
+              <button class="button" id="step">Step</button>
+              <button class="button" id="previous">Previous</button>
+              <button class="button" id="reset">Reset</button>
+            </div>
+
+            <div id="protocol-button">
+              <button class="button" id="msiActive">MSI</button>
+              <button class="button" id="mesi">MESI</button>
+              <button class="button" id="mosi">MOSI</button>
+              <button class="button" id="moesi">MOESI</button>
+            </div>
+
+            <p id="cautionMessage">Caution: Changing protocol will reset program</p>
           </div>
 
-          <div id="instruction-buttons">
-            <button class="button" id="step">Step</button>
-            <button class="button" id="previous">Previous</button>
-            <button class="button" id="reset">Reset</button>
-          </div>
+          <div id="stack-container">
+            <div id="memory-stack">
+              <h2>Memory Stack</h2>
 
-          <div id="protocol-button">
-            <button class="button" id="msiActive">MSI</button>
-            <button class="button" id="mesi">MESI</button>
-            <button class="button" id="mosi">MOSI</button>
-            <button class="button" id="moesi">MOESI</button>
-          </div>
+              <div id="addresses"></div>
+            </div>
 
-          <p id="cautionMessage">Caution: Changing protocol will reset program</p>
+            <div id="instruction-stack">
+              <h2>Program</h2>
+
+              <div id="instructions"></div>
+            </div>
+          </div>
         </div>
 
-        <div id="stack-container">
-          <div id="memory-stack">
-            <h2>Memory Stack</h2>
+        <div id="event-container">
+          <h1 id="eventTitle">Event Log</h1>
 
-            <div id="addresses"></div>
-          </div>
-
-          <div id="instruction-stack">
-            <h2>Program</h2>
-
-            <div id="instructions"></div>
+          <div id="eventLog">
+            <div id="eventContent"></div>
           </div>
         </div>
       </div>

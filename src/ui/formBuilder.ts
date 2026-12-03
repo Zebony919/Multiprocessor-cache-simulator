@@ -133,6 +133,7 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     const newCache = new SetAssociativeCache(++numCaches, memory, blocksize, numOfSets, numOfWays);
     system.addCache(newCache);
     newCacheForm.classList.remove('is-open');
+    resetSimulator();
     render(null);
 })
 

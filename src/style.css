@@ -35,7 +35,11 @@ input[type="range"] {
 }
 
 #main-container {
-  @apply md:flex;
+  @apply md:flex-col;
+}
+
+#cacheANDstacks {
+  display: flex;
 }
 
 #header {
@@ -287,4 +291,32 @@ input[type="range"] {
 .activeInstruction {
   color: black;
   background-color: white;
+}
+
+#eventTitle {
+  color: white;
+  font-size: 50px;
+  font-weight: normal;
+}
+
+#eventLog {
+  width: 400px;
+  height: 200px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  background-color: rgb(63, 26, 0);
+
+  margin: 50px;
+}
+
+#eventContent {
+  width: 90%;
+  height: 90%;
+
+  background-color: rgb(255, 145, 0);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }

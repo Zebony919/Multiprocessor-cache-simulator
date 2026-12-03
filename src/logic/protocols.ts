@@ -3,7 +3,7 @@ import { type State } from './cache.ts';
 export type BusMsg = 'BusRd' | 'BusRdX' | 'BusUpgr' | 'None';
 export type ProtocolType = 'MSI' | 'MOSI' | 'MESI' | 'MOESI';
 
-export function onProcess(state: State, type: 'R' | 'W', protocolType: ProtocolType, sharedByOthers: boolean ): { busMsg: BusMsg, next: State} {
+export function onProcess(state: State, type: 'R' | 'W', protocolType: ProtocolType, sharedByOthers: boolean ): { busMsg: BusMsg, next: State } {
     if (type == 'R') {
         if (state == 'I') {
             if (sharedByOthers || protocolType == 'MSI' || protocolType == 'MOSI') {

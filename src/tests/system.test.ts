@@ -42,6 +42,72 @@ describe('System with NO states', () => {
         expect([0, 1, 2].map((id) => system.fetchCache(id).cacheId)).toEqual([0, 1, 2]);
     })
 
+    test('Step events include one bus broadcast and the direct state change', () => {
+        system = new System(3, memory, 'MSI');
+        system.load([{ cacheId: 0, type: 'R', address: 0x0000 }]);
+
+        const result = system.step()!;
+
+        expect(result.events).toContainEqual({
+            type: 'bus',
+            cpu: 0,
+            address: 0x0000,
+            message: 'BusRd',
+        });
+        expect(result.events).toContainEqual({
+            type: 'stateChange',
+            cpu: 0,
+            address: 0x0000,
+            from: 'I',
+            to: 'S',
+        });
+        expect(result.events.filter((event) => event.type === 'bus')).toHaveLength(1);
+        expect(result.events.filter((event) => event.type === 'stateChange')).toHaveLength(1);
+    })
+
+    test('Snoop events show affected caches and identify cache-supplied fills', () => {
+        system = new System(3, memory, 'MSI');
+        memory.write(0x0000, 12);
+        system.load([
+            { cacheId: 0, type: 'W', address: 0x0000, value: 99 },
+            { cacheId: 1, type: 'R', address: 0x0000 },
+        ]);
+        system.step();
+
+        const result = system.step()!;
+
+        expect(result.events).toContainEqual({
+            type: 'stateChange',
+            cpu: 0,
+            address: 0x0000,
+            from: 'M',
+            to: 'S',
+        });
+        expect(result.events).toContainEqual({
+            type: 'stateChange',
+            cpu: 1,
+            address: 0x0000,
+            from: 'I',
+            to: 'S',
+        });
+        expect(result.events).not.toContainEqual(expect.objectContaining({
+            type: 'stateChange',
+            cpu: 2,
+            address: 0x0000,
+        }));
+        expect(result.events).toContainEqual({
+            type: 'fill',
+            cpu: 1,
+            address: 0x0000,
+            source: 0,
+        });
+        expect(result.events).toContainEqual({
+            type: 'memoryWrite',
+            address: 0x0000,
+            value: 99,
+        });
+    })
+
     test('System can execute small program (no states)', () => {
         memory.write(0x0000, 12);
 
