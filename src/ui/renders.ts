@@ -110,10 +110,16 @@ export function render(curStep: StepResult | null): void {
     const eventContent = document.getElementById("eventContent");
     if (eventContent) {
         eventContent.replaceChildren();
+
         for (let i = 0; i < system.allEvents.length; i++) {
             const curEvents = system.allEvents[i];
+
             const stepHeading = document.createElement('p');
-            stepHeading.textContent = `Step ${i + 1}`;
+            stepHeading.textContent = `Step ${i + 1}`;  
+            stepHeading.style.fontWeight = 'bold';
+            stepHeading.style.paddingTop = '20px';
+            stepHeading.style.paddingLeft = '20px';
+
             eventContent.appendChild(stepHeading);
 
             for (let j = 0; j < curEvents.length; j++) {
@@ -121,6 +127,8 @@ export function render(curStep: StepResult | null): void {
                 const newLog = document.createElement('p');
 
                 newLog.textContent = describeEvent(event);
+                newLog.style.paddingLeft = '20px';
+
                 eventContent.appendChild(newLog);
             }
         }

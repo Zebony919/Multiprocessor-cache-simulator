@@ -293,6 +293,13 @@ input[type="range"] {
   background-color: white;
 }
 
+#event-container {
+  height: 100%;
+
+  padding: 10px;
+  padding-left: 50px;
+}
+
 #eventTitle {
   color: white;
   font-size: 50px;
@@ -301,7 +308,7 @@ input[type="range"] {
 
 #eventLog {
   width: 400px;
-  height: 200px;
+  height: 600px;
 
   display: flex;
   justify-content: center;
@@ -309,7 +316,7 @@ input[type="range"] {
   
   background-color: rgb(63, 26, 0);
 
-  margin: 50px;
+  margin: 20px;
 }
 
 #eventContent {
