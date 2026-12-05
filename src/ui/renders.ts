@@ -158,10 +158,35 @@ export function render(curStep: StepResult | null): void {
         const body = table.createTBody();
 
         const headerRow = body.insertRow();
+        headerRow.style.fontWeight = 'bold';
         headerRow.insertCell().textContent = 'Protocol';
         headerRow.insertCell().textContent = "Hits";
         headerRow.insertCell().textContent = "Misses";
         headerRow.insertCell().textContent = "Write-backs";
+
+        const MSIRow = body.insertRow();
+        MSIRow.insertCell().textContent = 'MSI';
+        MSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
+        MSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
+        MSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
+
+        const MOSIRow = body.insertRow();
+        MOSIRow.insertCell().textContent = 'MOSI';
+        MOSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
+        MOSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
+        MOSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
+
+        const MESIRow = body.insertRow();
+        MESIRow.insertCell().textContent = 'MESI';
+        MESIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
+        MESIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
+        MESIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
+
+        const MOESIRow = body.insertRow();
+        MOESIRow.insertCell().textContent = 'MOESI';
+        MOESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
+        MOESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
+        MOESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
 
         metricsContent.appendChild(table);
     }

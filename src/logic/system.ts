@@ -239,6 +239,10 @@ export class System {
         for (let i = 0; i < this.caches.length; i++) {
             this.caches[i].clearCache();
         }
+
+        this.hits = 0;
+        this.misses = 0;
+        this.writeBacks = 0;
     }
 
     public addEventList(event: Event[]): void {

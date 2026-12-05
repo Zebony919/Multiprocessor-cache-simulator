@@ -49,8 +49,10 @@ previousButton!.addEventListener('click', () => {
         resetSimulator();
 
         for (let i = 0; i < stepsToReplay; i++) {
-            const curStep = system.step();
-            if (curStep) system.addEventList(curStep.events);
+            systems.forEach((system) => {
+                const curStep = system.step();
+                if (curStep) system.addEventList(curStep.events);
+            })
         }
     })
 
