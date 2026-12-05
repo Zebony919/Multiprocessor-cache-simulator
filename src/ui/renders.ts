@@ -1,4 +1,4 @@
-import { memorySize, memory, system, program } from '../main.ts';
+import { memorySize, memory, systems, program } from '../main.ts';
 import { numCaches, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type Event, type StepResult } from '../logic/system.ts';
@@ -29,6 +29,22 @@ function scrollWithin(container: HTMLElement, target: HTMLElement): void {
     }
 }
 
+function describeEvent(event: Event): string {
+    if (event.type === 'bus') {
+        return `Cache ${event.cpu} broadcasts ${event.message} for ${hexAddress(event.address)}`;
+    } else if (event.type === 'stateChange') {
+        return `Cache ${event.cpu} state ${event.from} -> ${event.to} at ${hexAddress(event.address)}`;
+    } else if (event.type === 'flush') {
+        return `Cache ${event.cpu} writes back the block at ${hexAddress(event.address)}`;
+    } else if (event.type === 'memoryWrite') {
+        return `Memory ${hexAddress(event.address)} <- ${event.value}`;
+    }
+
+    return `Cache ${event.cpu} fills ${hexAddress(event.address)} from ${
+        event.source === 'memory' ? 'memory' : `Cache ${event.source}`
+    }`;
+}
+
 export function render(curStep: StepResult | null): void {
     // Render current step of whole application
     // Caches Render
@@ -36,7 +52,7 @@ export function render(curStep: StepResult | null): void {
     cacheDiv!.replaceChildren();
 
     for (let i = 0; i < numCaches; i++) {
-        cacheDiv!.appendChild(renderCache(i, system.fetchCache(i)));
+        cacheDiv!.appendChild(renderCache(i, systems[0].fetchCache(i)));
     }
 
     cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
@@ -89,7 +105,7 @@ export function render(curStep: StepResult | null): void {
         const op = program[i];
         const instructionRow = instructionBody.insertRow();
 
-        if ((i + 1) == system.pc) {
+        if ((i + 1) == systems[0].pc) {
             instructionRow.classList.add('activeInstruction');
             currentInstruction = instructionRow;
         }
@@ -111,8 +127,8 @@ export function render(curStep: StepResult | null): void {
     if (eventContent) {
         eventContent.replaceChildren();
 
-        for (let i = 0; i < system.allEvents.length; i++) {
-            const curEvents = system.allEvents[i];
+        for (let i = 0; i < systems[0].allEvents.length; i++) {
+            const curEvents = systems[0].allEvents[i];
 
             const stepHeading = document.createElement('p');
             stepHeading.textContent = `Step ${i + 1}`;  
@@ -133,23 +149,23 @@ export function render(curStep: StepResult | null): void {
             }
         }
     }
-};
 
-function describeEvent(event: Event): string {
-    if (event.type === 'bus') {
-        return `Cache ${event.cpu} broadcasts ${event.message} for ${hexAddress(event.address)}`;
-    } else if (event.type === 'stateChange') {
-        return `Cache ${event.cpu} state ${event.from} -> ${event.to} at ${hexAddress(event.address)}`;
-    } else if (event.type === 'flush') {
-        return `Cache ${event.cpu} writes back the block at ${hexAddress(event.address)}`;
-    } else if (event.type === 'memoryWrite') {
-        return `Memory ${hexAddress(event.address)} <- ${event.value}`;
+    const metricsContent = document.getElementById("metricsContent");
+    if (metricsContent) {
+        metricsContent.replaceChildren();
+
+        const table = document.createElement("table");
+        const body = table.createTBody();
+
+        const headerRow = body.insertRow();
+        headerRow.insertCell().textContent = 'Protocol';
+        headerRow.insertCell().textContent = "Hits";
+        headerRow.insertCell().textContent = "Misses";
+        headerRow.insertCell().textContent = "Write-backs";
+
+        metricsContent.appendChild(table);
     }
-
-    return `Cache ${event.cpu} fills ${hexAddress(event.address)} from ${
-        event.source === 'memory' ? 'memory' : `Cache ${event.source}`
-    }`;
-}
+};
 
 export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
     // Render a single cache
@@ -181,7 +197,10 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     removeCacheButton.textContent = "x";
 
     removeCacheButton.addEventListener('click', () => {
-        system.removeCache(id);
+        systems.forEach((system) => {
+            system.removeCache(id);
+        })
+
         resetSimulator();
         render(null);
     })

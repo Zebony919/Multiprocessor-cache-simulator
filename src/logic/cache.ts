@@ -90,6 +90,28 @@ export class SetAssociativeCache {
         return null;
     }
 
+    public read(address: number): CacheResult {
+        const { tag, index: setIndex, offset } = this.splitAddress(address);
+        const foundLine = this.findLine(setIndex, tag);
+
+        if (!foundLine) throw new Error(`read of uncaches value at ${address}`);
+        const value = foundLine.cacheLine.data[offset];
+        return { hit: true, value };
+    }
+
+    public write(address: number, value: number): CacheResult {
+        if (!Number.isFinite(value)) {
+            throw new RangeError('value must be a finite number');
+        }
+
+        const { tag, index: setIndex, offset } = this.splitAddress(address);
+        const foundLine = this.findLine(setIndex, tag);
+
+        foundLine!.cacheLine.state = 'M';
+        foundLine!.cacheLine.data[offset] = value;
+        return { hit: true, value };
+    }
+
     public install(address: number, blockData: number[]): void {
         const { tag, index: setIndex } = this.splitAddress(address);
         const way = this.chooseWay(setIndex);
@@ -167,27 +189,5 @@ export class SetAssociativeCache {
         this.numWays = numWays;
         this.nextWay = Array<number>(numSets).fill(0);
         this.clearCache();
-    }
-
-    public read(address: number): CacheResult {
-        const { tag, index: setIndex, offset } = this.splitAddress(address);
-        const foundLine = this.findLine(setIndex, tag);
-
-        if (!foundLine) throw new Error(`read of uncaches value at ${address}`);
-        const value = foundLine.cacheLine.data[offset];
-        return { hit: true, value };
-    }
-
-    public write(address: number, value: number): CacheResult {
-        if (!Number.isFinite(value)) {
-            throw new RangeError('value must be a finite number');
-        }
-
-        const { tag, index: setIndex, offset } = this.splitAddress(address);
-        const foundLine = this.findLine(setIndex, tag);
-
-        foundLine!.cacheLine.state = 'M';
-        foundLine!.cacheLine.data[offset] = value;
-        return { hit: true, value };
     }
 };

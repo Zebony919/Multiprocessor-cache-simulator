@@ -1,33 +1,38 @@
-import { memory, system, program } from '../main.ts';
+import { memory, systems, program } from '../main.ts';
 import { render } from './renders.ts';
 
 export function resetSimulator() {
     memory.clearMemory();
 
     // Hardcoded for now 
-    memory.write(0x0000, 12);
-    memory.write(0x0001, 24);
-    memory.write(0x0002, 17);
-    memory.write(0x0003, 36);
+    systems.forEach((system) => {
+        system.writeToMemory(0x0000, 12);
+        system.writeToMemory(0x0001, 24);
+        system.writeToMemory(0x0002, 17);
+        system.writeToMemory(0x0003, 36);
+    
+        system.writeToMemory(0x0004, 14);
+        system.writeToMemory(0x0008, 20);
 
-    memory.write(0x0004, 14);
-    memory.write(0x0008, 20);
+        system.clearEventList();
+        system.clearCaches();
+        system.load(program);
+    });
 
-    system.clearEventList();
-    system.clearCaches();
-    system.load(program);
     render(null);
 }
 
 const stepButton = document.getElementById("step");
 stepButton!.addEventListener('click', () => {
     // Move Cache through one step in the program
-    const curStep = system.step();
+    systems.forEach((system) => {
+        const curStep = system.step();
 
-    if (curStep != null) {
-        system.addEventList(curStep.events);
-        render(curStep);
-    }
+        if (curStep != null) {
+            system.addEventList(curStep.events);
+            render(curStep);
+        }
+    });
 });
 
 const resetButton = document.getElementById("reset");
@@ -38,14 +43,16 @@ resetButton!.addEventListener('click', () => {
 const previousButton = document.getElementById("previous");
 previousButton!.addEventListener('click', () => {
     // move back one step in the program by resetting and running n - 1 steps
-    const stepsToReplay = system.pc - 1;
+    systems.forEach((system) => {
+        const stepsToReplay = system.pc - 1;
 
-    resetSimulator();
+        resetSimulator();
 
-    for (let i = 0; i < stepsToReplay; i++) {
-        const curStep = system.step();
-        if (curStep) system.addEventList(curStep.events);
-    }
+        for (let i = 0; i < stepsToReplay; i++) {
+            const curStep = system.step();
+            if (curStep) system.addEventList(curStep.events);
+        }
+    })
 
     render(null);
 })
@@ -57,7 +64,7 @@ msiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosi';
     moesiButton!.id = 'moesi';
 
-    system.changeProtocol('MSI');
+    systems[0].changeProtocol('MSI');
     resetSimulator();
 });
 
@@ -68,7 +75,7 @@ mesiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosi';
     moesiButton!.id = 'moesi';
 
-    system.changeProtocol('MESI');
+    systems[0].changeProtocol('MESI');
     resetSimulator();
 });
 
@@ -79,7 +86,7 @@ mosiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosiActive';
     moesiButton!.id = 'moesi';
 
-    system.changeProtocol('MOSI');
+    systems[0].changeProtocol('MOSI');
     resetSimulator();
 });
 
@@ -90,6 +97,6 @@ moesiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosi';
     moesiButton!.id = 'moesiActive';
 
-    system.changeProtocol('MOESI');
+    systems[0].changeProtocol('MOESI');
     resetSimulator();
 });

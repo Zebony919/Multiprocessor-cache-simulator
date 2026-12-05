@@ -1,4 +1,4 @@
-import { memory, system } from '../main.ts';
+import { memory, systems } from '../main.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { render } from './renders.ts';
 import { resetSimulator } from './controls.ts';
@@ -131,7 +131,11 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     const blocksize = Number(formData.get("Blocksize"));
 
     const newCache = new SetAssociativeCache(++numCaches, memory, blocksize, numOfSets, numOfWays);
-    system.addCache(newCache);
+    
+    systems.forEach((system) => {
+        system.addCache(newCache);
+    })
+
     newCacheForm.classList.remove('is-open');
     resetSimulator();
     render(null);
@@ -147,15 +151,18 @@ editFormWrapper.addEventListener('submit', (event: SubmitEvent) => {
     }
 
     const cacheId = Number(cacheIdValue);
-    const cache = system.fetchCache(cacheId);
-    if (!cache || cache.cacheId !== cacheId) {
-        throw new RangeError(`Cache ${cacheId} does not exist`);
-    }
-
     const numOfSets = Number(formData.get("Num. Sets"));
     const numOfWays = Number(formData.get("Num. Ways"));
     const blocksize = Number(formData.get("Blocksize"));
-    cache.reconfigure(blocksize, numOfSets, numOfWays);
+
+    systems.forEach((system) => {
+        const cache = system.fetchCache(cacheId);
+        if (!cache || cache.cacheId !== cacheId) {
+            throw new RangeError(`Cache ${cacheId} does not exist`);
+        }
+
+        cache.reconfigure(blocksize, numOfSets, numOfWays);
+    })
 
     newCacheForm.classList.remove('is-open');
     resetSimulator();

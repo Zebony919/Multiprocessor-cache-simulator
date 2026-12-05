@@ -29,6 +29,10 @@ export class System {
     private caches: SetAssociativeCache[];
     private program: Op[] = [];
 
+    private hits = 0;
+    private misses = 0;
+    private writeBacks = 0;
+
     constructor(numCaches: number, memory: Memory, protocol: ProtocolType) {
         this.mainMemory = memory;
         this.protocolType = protocol;
@@ -114,6 +118,8 @@ export class System {
                         value,
                     });
                 }
+
+                this.writeBacks++;
             }
 
             if (state !== next) {
@@ -164,6 +170,10 @@ export class System {
                 address: instruction.address,
                 source,
             });
+
+            this.misses++;
+        } else {
+            this.hits++;
         }
 
         const value = instruction.type == 'R'
@@ -184,6 +194,30 @@ export class System {
         return results;
     }
 
+    public writeToMemory(address: number, value: number): void {
+        this.mainMemory.write(address, value);
+    }
+
+    public getMetrics(): { hits: number, misses: number, writeBacks: number } {
+        return { hits: this.hits, misses: this.misses, writeBacks: this.writeBacks };
+    }
+
+    public step(): StepResult | null {
+        if (this.pc >= this.program.length) return null;
+
+        const op = this.program[this.pc++];
+        return this.execute(op);
+    }
+
+    public load(program: Op[]): void {
+        for (let i = 0; i < program.length; i++) {
+            this.validateAddress(program[i].address);
+        }
+
+        this.program = program;
+        this.pc = 0;
+    }
+
     public fetchCache(id: number): SetAssociativeCache {
         return this.caches[id];
     }
@@ -201,6 +235,12 @@ export class System {
         this.reorderID();
     }
 
+    public clearCaches(): void {
+        for (let i = 0; i < this.caches.length; i++) {
+            this.caches[i].clearCache();
+        }
+    }
+
     public addEventList(event: Event[]): void {
         this.allEvents[this.allEvents.length] = event;
     }
@@ -215,27 +255,5 @@ export class System {
 
     public changeProtocol(protocol: ProtocolType): void {
         this.protocolType = protocol;
-    }
-
-    public load(program: Op[]): void {
-        for (let i = 0; i < program.length; i++) {
-            this.validateAddress(program[i].address);
-        }
-
-        this.program = program;
-        this.pc = 0;
-    }
-
-    public clearCaches(): void {
-        for (let i = 0; i < this.caches.length; i++) {
-            this.caches[i].clearCache();
-        }
-    }
-
-    public step(): StepResult | null {
-        if (this.pc >= this.program.length) return null;
-
-        const op = this.program[this.pc++];
-        return this.execute(op);
     }
 }

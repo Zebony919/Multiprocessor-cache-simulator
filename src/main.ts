@@ -8,17 +8,37 @@ import './ui/controls.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
+
 export const memory = new Memory();
-export const system = new System(numCaches, memory, protocol);
+export const MSImemory = new Memory();
+export const MOSImemory = new Memory();
+export const MESImemory = new Memory();
+export const MOESImemory = new Memory();
+
+const system = new System(numCaches, memory, protocol);
+const MSISystem = new System(numCaches, MSImemory, 'MSI');
+const MOSISystem = new System(numCaches, MOSImemory, 'MOSI');
+const MESISystem = new System(numCaches, MESImemory, 'MESI');
+const MOESISystem = new System(numCaches, MOESImemory, 'MOESI');
+
+export const systems: System[] = [
+    system,
+    MSISystem,
+    MOSISystem,
+    MESISystem,
+    MOESISystem,
+];
 
 // Hardcoded for now before implementing some user inputted version
-memory.write(0x0000, 12);
-memory.write(0x0001, 24);
-memory.write(0x0002, 17);
-memory.write(0x0003, 36);
+systems.forEach((system) => {
+    system.writeToMemory(0x0000, 12);
+    system.writeToMemory(0x0001, 24);
+    system.writeToMemory(0x0002, 17);
+    system.writeToMemory(0x0003, 36);
 
-memory.write(0x0004, 14);
-memory.write(0x0008, 20);
+    system.writeToMemory(0x0004, 14);
+    system.writeToMemory(0x0008, 20);
+});
 
 export const program: Op[] = [
     { cacheId: 0, type: 'R', address: 0x0000 },
@@ -43,5 +63,8 @@ export const program: Op[] = [
     { cacheId: 2, type: 'W', address: 0x001F, value: 70 },
 ];
 
-system.load(program);
+systems.forEach((system) => {
+    system.load(program);
+});
+
 render(null);
