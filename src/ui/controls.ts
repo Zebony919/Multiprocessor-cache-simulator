@@ -43,18 +43,16 @@ resetButton!.addEventListener('click', () => {
 const previousButton = document.getElementById("previous");
 previousButton!.addEventListener('click', () => {
     // move back one step in the program by resetting and running n - 1 steps
-    systems.forEach((system) => {
-        const stepsToReplay = system.pc - 1;
+    const stepsToReplay = Math.max(0, systems[0].pc - 1);
 
-        resetSimulator();
+    resetSimulator();
 
-        for (let i = 0; i < stepsToReplay; i++) {
-            systems.forEach((system) => {
-                const curStep = system.step();
-                if (curStep) system.addEventList(curStep.events);
-            })
-        }
-    })
+    for (let i = 0; i < stepsToReplay; i++) {
+        systems.forEach((system) => {
+            const curStep = system.step();
+            if (curStep) system.addEventList(curStep.events);
+        });
+    }
 
     render(null);
 })

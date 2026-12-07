@@ -605,3 +605,30 @@ describe.each(['MSI', 'MESI', 'MOSI', 'MOESI'] as ProtocolType[])('%s random tra
         }
     });
 });
+
+test.each([
+    ['MSI', 1],
+    ['MESI', 1],
+    ['MOSI', 0],
+    ['MOESI', 0],
+] as const)('%s reports accurate metrics for a dirty read sharing trace', (protocol, expectedWriteBacks) => {
+    const metricMemory = new Memory();
+    metricMemory.write(0x0000, 12);
+
+    const metricSystem = new System(2, metricMemory, protocol);
+    metricSystem.load([
+        { cacheId: 0, type: 'R', address: 0x0000 },
+        { cacheId: 0, type: 'W', address: 0x0000, value: 20 },
+        { cacheId: 1, type: 'R', address: 0x0000 },
+    ]);
+
+    metricSystem.step();
+    metricSystem.step();
+    metricSystem.step();
+
+    expect(metricSystem.getMetrics()).toEqual({
+        hits: 1,
+        misses: 2,
+        writeBacks: expectedWriteBacks,
+    });
+});

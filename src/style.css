@@ -35,7 +35,7 @@ input[type="range"] {
 }
 
 #main-container {
-  @apply flex md:flex-col;
+  @apply flex-col;
 }
 
 #cacheANDstacks, #cacheInformation-container {
@@ -297,12 +297,11 @@ input[type="range"] {
 
 #cacheInformation-container {
   justify-content: space-around;
+  padding-top: 10px;
 }
 
 #event-container {
   height: 100%;
-
-  padding: 10px;
   padding-left: 50px;
 }
 
@@ -359,14 +358,26 @@ input[type="range"] {
   font-size: 25px;
 }
 
-#summeryInfo {
+#summaryContent {
   width: 100%;
 
   display: flex;
+  align-items: center;
+
+  gap: 20px;
+  padding-top: 20px;
+  padding-left: 150px;
+}
+
+#summaryInfo {
+  width: auto;
+
+  display: flex;
+  flex-direction: column;
   justify-content: space-around;
+  gap: 10px;
 
   color: white;
   font-size: 20px;
-
-  margin: 30px;
+  font-weight: bold;
 }

@@ -49,7 +49,7 @@ export function onSnoop(state: State, msg: BusMsg, protocol: ProtocolType): { ne
             if (protocol == 'MSI' || protocol == 'MESI') {
                 return { next: 'S', supplyData: true, writeBack: true, shared: true };
             } else {
-                return { next: 'O', supplyData: true, writeBack: true, shared: true };
+                return { next: 'O', supplyData: true, writeBack: false, shared: true };
             }
         } else if (state == 'O' && msg == 'BusUpgr') {
             return { next: 'I', supplyData: false, writeBack: false, shared: false };

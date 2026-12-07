@@ -14,7 +14,7 @@ function hexAddress(address: number): String {
     } else {
         return `0x${address.toString(16).toUpperCase()}`;
     }
-}
+};
 
 function scrollWithin(container: HTMLElement, target: HTMLElement): void {
     const containerRect = container.getBoundingClientRect();
@@ -27,7 +27,7 @@ function scrollWithin(container: HTMLElement, target: HTMLElement): void {
     } else if (targetRect.bottom > visibleBottom) {
         container.scrollTop += targetRect.bottom - visibleBottom;
     }
-}
+};
 
 function describeEvent(event: Event): string {
     if (event.type === 'bus') {
@@ -43,7 +43,29 @@ function describeEvent(event: Event): string {
     return `Cache ${event.cpu} fills ${hexAddress(event.address)} from ${
         event.source === 'memory' ? 'memory' : `Cache ${event.source}`
     }`;
-}
+};
+
+function updateMetricsSummary(): void {
+    const mostHits = document.getElementById("mostHits");
+    const mostMisses = document.getElementById("mostMisses");
+    const mostWriteBacks = document.getElementById("mostWriteBacks");
+    const protocolMetrics = systems.slice(1).map((system) => ({
+        protocol: system.protocolType,
+        ...system.getMetrics(),
+    }));
+
+    const getLeaders = (metric: 'hits' | 'misses' | 'writeBacks'): string => {
+        const maximum = Math.max(...protocolMetrics.map((metrics) => metrics[metric]));
+        return protocolMetrics
+            .filter((metrics) => metrics[metric] === maximum)
+            .map((metrics) => metrics.protocol)
+            .join(', ');
+    };
+
+    if (mostHits) mostHits.textContent = `Most Hits: ${getLeaders('hits')}`;
+    if (mostMisses) mostMisses.textContent = `Most Misses: ${getLeaders('misses')}`;
+    if (mostWriteBacks) mostWriteBacks.textContent = `Most Write Backs: ${getLeaders('writeBacks')}`;
+};
 
 export function render(curStep: StepResult | null): void {
     // Render current step of whole application
@@ -150,6 +172,7 @@ export function render(curStep: StepResult | null): void {
         }
     }
 
+    // Metrics table render
     const metricsContent = document.getElementById("metricsContent");
     if (metricsContent) {
         metricsContent.replaceChildren();
@@ -172,24 +195,26 @@ export function render(curStep: StepResult | null): void {
 
         const MOSIRow = body.insertRow();
         MOSIRow.insertCell().textContent = 'MOSI';
-        MOSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
-        MOSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
-        MOSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
+        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
+        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
+        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
 
         const MESIRow = body.insertRow();
         MESIRow.insertCell().textContent = 'MESI';
-        MESIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
-        MESIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
-        MESIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
+        MESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
+        MESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
+        MESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
 
         const MOESIRow = body.insertRow();
         MOESIRow.insertCell().textContent = 'MOESI';
-        MOESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
-        MOESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
-        MOESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
+        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().hits);
+        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().misses);
+        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().writeBacks);
 
         metricsContent.appendChild(table);
     }
+
+    updateMetricsSummary();
 };
 
 export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
