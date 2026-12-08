@@ -130,17 +130,29 @@ input[type="range"] {
   align-items: flex-start;
 }
 
-#addCache {
+#addCache, #customizeProgram-button {
   width: 120px;
   height: 30px;
 
   color: white;
   background-color: green;
+}
 
+#addCache {
   margin-left:30px;
 }
 
-#addCache:hover {
+#customizeProgram-button {
+  width: 180px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 10px;
+}
+
+#addCache:hover, #customizeProgram-button:hover {
   background-color: rgb(0, 56, 0);
   cursor: pointer;
 }
@@ -209,10 +221,11 @@ input[type="range"] {
 }
 
 #stack-container {
-  height: 100vh;
+  height: auto;
 
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
 
   margin: 20px;
@@ -222,10 +235,11 @@ input[type="range"] {
 
 #memory-stack, #instruction-stack {
   width: 350px;
-  height: 50%;
+  height: 500px;
 
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
 
   font-weight: bold;
@@ -244,6 +258,11 @@ input[type="range"] {
 }
 
 #instructions {
+  color: white;
+  white-space: pre-wrap;
+  line-height: 30px;
+  padding-left: 10px;
+
   scrollbar-color: white black;
 }
 

@@ -1,5 +1,5 @@
 import { memory, systems, program } from '../main.ts';
-import { render } from './renders.ts';
+import { hexAddress, render } from './renders.ts';
 
 export function resetSimulator() {
     memory.clearMemory();
@@ -100,3 +100,21 @@ moesiButton!.addEventListener('click', () => {
     systems[0].changeProtocol('MOESI');
     resetSimulator();
 });
+
+const programStack = document.getElementById("instructions");
+const customizeProgram = document.getElementById("customizeProgram-button");
+customizeProgram!.addEventListener('click', () => {
+    programStack!.replaceChildren();
+    programStack!.contentEditable = 'true';
+    programStack!.spellcheck = false;
+
+    for (let i = 0; i < program.length; i++) {
+        const op = program[i];
+
+        if (op.type == 'R') {
+            programStack!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)}\n`;
+        } else {
+            programStack!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)} ${op.value}\n`;
+        }
+    }
+})

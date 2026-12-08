@@ -101,6 +101,15 @@ export function renderForm(title: string, submitText: string, cache?: SetAssocia
     render(null);
 }
 
+export function removeCache(id: number): void {
+    if (!systems[0].fetchCache(id)) return;
+
+    systems.forEach((system) => {
+        system.removeCache(id);
+    });
+    numCaches--;
+}
+
 const cancelButton = document.createElement("button");
 cancelButton.classList.add('bg-red-500');
 cancelButton.id = "cancelButton";
@@ -130,11 +139,12 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     const numOfWays = Number(formData.get("Num. Ways"));
     const blocksize = Number(formData.get("Blocksize"));
 
-    const newCache = new SetAssociativeCache(++numCaches, memory, blocksize, numOfSets, numOfWays);
+    const newCache = new SetAssociativeCache(numCaches, memory, blocksize, numOfSets, numOfWays);
     
     systems.forEach((system) => {
         system.addCache(newCache);
     })
+    numCaches++;
 
     newCacheForm.classList.remove('is-open');
     resetSimulator();

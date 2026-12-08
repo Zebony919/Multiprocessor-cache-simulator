@@ -1,10 +1,10 @@
 import { memorySize, memory, systems, program } from '../main.ts';
-import { numCaches, renderForm } from './formBuilder.ts';
+import { numCaches, removeCache, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type Event, type StepResult } from '../logic/system.ts';
 import { resetSimulator } from './controls.ts';
 
-function hexAddress(address: number): String {
+export function hexAddress(address: number): String {
     if (address < 0x0010) {
         return `0x000${address.toString(16).toUpperCase()}`;
     } else if (address < 0x0100) {
@@ -247,9 +247,7 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     removeCacheButton.textContent = "x";
 
     removeCacheButton.addEventListener('click', () => {
-        systems.forEach((system) => {
-            system.removeCache(id);
-        })
+        removeCache(id);
 
         resetSimulator();
         render(null);
