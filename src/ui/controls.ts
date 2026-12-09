@@ -1,5 +1,6 @@
-import { memory, systems, program } from '../main.ts';
+import { memory, systems, program, updateProgram } from '../main.ts';
 import { hexAddress, render } from './renders.ts';
+import { parseProgram } from '../logic/programEditor.ts';
 
 export function resetSimulator() {
     memory.clearMemory();
@@ -103,9 +104,43 @@ moesiButton!.addEventListener('click', () => {
 
 const programStack = document.getElementById("instructions");
 const customizeProgram = document.getElementById("customizeProgram-button");
-customizeProgram!.addEventListener('click', () => {
-    programStack!.replaceChildren();
+let isEditingProgram = false;
 
+const editor = document.createElement('div');
+editor!.classList.add('editor');
+editor!.contentEditable = 'true';
+editor!.spellcheck = false;
+
+customizeProgram!.addEventListener('click', () => {
+    let editorInput: string;
+
+    if (!isEditingProgram) {
+        showProgramEditor();
+        customizeProgram!.textContent = "Confirm"
+        customizeProgram!.classList.add('confirm');
+        isEditingProgram = true;
+        return;
+    } else {
+        editorInput = "";
+    }
+
+    editorInput = editor.innerText;
+    const result = parseProgram(editorInput);
+
+    if (!result.ok) {
+        showProgramError(result.error);
+        return;
+    }
+
+    updateProgram(result.program);
+    isEditingProgram = false;
+    customizeProgram!.textContent = "Customize Program"
+    customizeProgram!.classList.add('customizeProgram-button');
+    resetSimulator();
+})
+
+function showProgramEditor(): void {
+    programStack!.replaceChildren();
 
     const editorHeader = document.createElement('div');
     editorHeader.classList.add('editor-header');
@@ -117,11 +152,6 @@ customizeProgram!.addEventListener('click', () => {
     const editorFormat = document.createElement('h2');
     editorFormat.textContent = "Type CacheId Address Value";
     editorFormat.classList.add('editor-format');
-
-    const editor = document.createElement('div');
-    editor!.classList.add('editor');
-    editor!.contentEditable = 'true';
-    editor!.spellcheck = false;
 
     for (let i = 0; i < program.length; i++) {
         const op = program[i];
@@ -137,4 +167,9 @@ customizeProgram!.addEventListener('click', () => {
     editorHeader.appendChild(editorFormat);
     programStack!.appendChild(editorHeader);
     programStack!.appendChild(editor);
-})
+}
+
+function showProgramError(error: string[]): void {
+    // Render Editor like normal but with errors and the bottom and red instructions that mark invalid ones
+    return;
+}

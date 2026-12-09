@@ -4,6 +4,7 @@ import { System, type Op } from './logic/system.ts';
 import { type ProtocolType } from './logic/protocols.ts';
 import { render } from './ui/renders.ts';
 import { numCaches } from './ui/formBuilder.ts';
+import { type Line } from './logic/programEditor.ts';
 import './ui/controls.ts';
 
 export let protocol: ProtocolType = 'MSI';
@@ -29,6 +30,11 @@ export const systems: System[] = [
     MOESISystem,
 ];
 
+export function updateProgram(newProgram: Line[]): void {
+    // program = newProgram;
+    return;
+}
+
 // Hardcoded for now before implementing some user inputted version
 systems.forEach((system) => {
     system.writeToMemory(0x0000, 12);
@@ -40,7 +46,7 @@ systems.forEach((system) => {
     system.writeToMemory(0x0008, 20);
 });
 
-export const program: Op[] = [
+export let program: Op[] = [
     { cacheId: 0, type: 'R', address: 0x0000 },
     { cacheId: 0, type: 'W', address: 0x0000, value: 10 },
     { cacheId: 1, type: 'R', address: 0x0000 },
