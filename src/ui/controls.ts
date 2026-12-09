@@ -105,16 +105,36 @@ const programStack = document.getElementById("instructions");
 const customizeProgram = document.getElementById("customizeProgram-button");
 customizeProgram!.addEventListener('click', () => {
     programStack!.replaceChildren();
-    programStack!.contentEditable = 'true';
-    programStack!.spellcheck = false;
+
+
+    const editorHeader = document.createElement('div');
+    editorHeader.classList.add('editor-header');
+
+    const editorTitle = document.createElement('h2');
+    editorTitle.textContent = 'Add, Remove, or Edit any instruction in the form of:';
+    editorTitle.classList.add('editor-title');
+
+    const editorFormat = document.createElement('h2');
+    editorFormat.textContent = "Type CacheId Address Value";
+    editorFormat.classList.add('editor-format');
+
+    const editor = document.createElement('div');
+    editor!.classList.add('editor');
+    editor!.contentEditable = 'true';
+    editor!.spellcheck = false;
 
     for (let i = 0; i < program.length; i++) {
         const op = program[i];
 
         if (op.type == 'R') {
-            programStack!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)}\n`;
+            editor!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)}\n`;
         } else {
-            programStack!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)} ${op.value}\n`;
+            editor!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)} ${op.value}\n`;
         }
     }
+
+    editorHeader.appendChild(editorTitle);
+    editorHeader.appendChild(editorFormat);
+    programStack!.appendChild(editorHeader);
+    programStack!.appendChild(editor);
 })

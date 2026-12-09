@@ -259,11 +259,37 @@ input[type="range"] {
 
 #instructions {
   color: white;
+  scrollbar-color: white black;
+}
+
+.editor-header {
+  border: 2px solid white;
+}
+
+.editor-title {
+  display: flex;
+  justify-content: center;
+
+  padding: 10px;
+  text-align: center;
+}
+
+.editor-format {
+  width: 100%;
+  
+  display: flex;
+  justify-content: center;
+
+  font-size: 20px;
+
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.editor {
   white-space: pre-wrap;
   line-height: 30px;
   padding-left: 10px;
-
-  scrollbar-color: white black;
 }
 
 #addresses table {
