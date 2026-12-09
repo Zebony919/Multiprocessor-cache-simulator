@@ -4,7 +4,7 @@ import { System, type Op } from './logic/system.ts';
 import { type ProtocolType } from './logic/protocols.ts';
 import { render } from './ui/renders.ts';
 import { numCaches } from './ui/formBuilder.ts';
-import { type Line } from './logic/programEditor.ts';
+import { type Line } from './logic/programEditor.ts'
 import './ui/controls.ts';
 
 export let protocol: ProtocolType = 'MSI';

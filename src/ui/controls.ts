@@ -1,4 +1,4 @@
-import { memory, systems, program, updateProgram } from '../main.ts';
+import { memory, systems, program } from '../main.ts';
 import { hexAddress, render } from './renders.ts';
 import { parseProgram } from '../logic/programEditor.ts';
 
@@ -132,7 +132,7 @@ customizeProgram!.addEventListener('click', () => {
         return;
     }
 
-    updateProgram(result.program);
+    // updateProgram(result.program);
     isEditingProgram = false;
     customizeProgram!.textContent = "Customize Program"
     customizeProgram!.classList.add('customizeProgram-button');
