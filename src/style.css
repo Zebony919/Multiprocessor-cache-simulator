@@ -209,7 +209,8 @@ input[type="range"] {
   border: 1px solid darkblue;
 }
 
-#step:hover, #previous:hover, #reset:hover {
+#step:hover, #previous:hover, #reset:hover, 
+#step.disable, #previous.disable, #reset.disable {
   background-color: rgb(107, 107, 107);
 }
 
@@ -220,6 +221,17 @@ input[type="range"] {
 #msi:hover, #mesi:hover, #mosi:hover, #moesi:hover,
 #msiActive, #mesiActive, #mosiActive, #moesiActive {
   background-color: #1aff00;
+}
+
+#msi.disable, 
+#mesi.disable, 
+#mosi.disable, 
+#moesi.disable,
+#msiActive.disable,
+#mesiActive.disable,
+#mosiActive.disable,
+#moesiActive.disable {
+  background-color: #0b8300;
 }
 
 #cautionMessage {

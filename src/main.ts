@@ -5,7 +5,7 @@ import { type ProtocolType } from './logic/protocols.ts';
 import { render } from './ui/renders.ts';
 import { numCaches } from './ui/formBuilder.ts';
 import type { Line } from './logic/programEditor.ts'
-import './ui/controls.ts';
+import { enableButtons} from './ui/controls.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
@@ -36,6 +36,8 @@ export function updateProgram(newProgram: Line[]): void {
     for (let i = 0; i < newProgram.length; i++) {
         program.push(newProgram[i]);
     }
+
+    enableButtons();
 }
 
 // Hardcoded for now before implementing some user inputted version

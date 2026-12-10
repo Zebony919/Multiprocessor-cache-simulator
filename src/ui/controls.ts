@@ -23,6 +23,66 @@ export function resetSimulator() {
     render(null);
 }
 
+export function enableButtons(): void {
+    const stepButton = document.getElementById('step') as HTMLButtonElement;
+    stepButton.classList.remove('disable');
+    stepButton!.disabled = false;
+
+    const previousButton = document.getElementById('previous') as HTMLButtonElement;
+    previousButton.classList.remove('disable');
+    previousButton!.disabled = false;
+
+    const resetButton = document.getElementById('reset') as HTMLButtonElement;
+    resetButton.classList.remove('disable');
+    resetButton!.disabled = false;
+
+    const msiButton = document.querySelector<HTMLButtonElement>('#msi, #msiActive');
+    msiButton!.classList.remove('disable');
+    msiButton!.disabled = false;
+
+    const mesiButton = document.querySelector<HTMLButtonElement>('#mesi, #mesiActive');
+    mesiButton!.classList.remove('disable');
+    mesiButton!.disabled = false;
+
+    const mosiButton = document.querySelector<HTMLButtonElement>('#mosi, #mosiActive');
+    mosiButton!.classList.remove('disable');
+    mosiButton!.disabled = false;
+
+    const moesiButton = document.querySelector<HTMLButtonElement>('#moesi, #moesiActive');
+    moesiButton!.classList.remove('disable');
+    moesiButton!.disabled = false;
+};
+
+function disableButtons(): void {
+    const stepButton = document.getElementById('step') as HTMLButtonElement;
+    stepButton.classList.add('disable');
+    stepButton!.disabled = true;
+
+    const previousButton = document.getElementById('previous') as HTMLButtonElement;
+    previousButton.classList.add('disable');
+    previousButton!.disabled = true;
+
+    const resetButton = document.getElementById('reset') as HTMLButtonElement;
+    resetButton.classList.add('disable');
+    resetButton!.disabled = true;
+
+    const msiButton = document.querySelector<HTMLButtonElement>('#msi, #msiActive');
+    msiButton!.classList.add('disable');
+    msiButton!.disabled = true;
+
+    const mesiButton = document.querySelector<HTMLButtonElement>('#mesi, #mesiActive');
+    mesiButton!.classList.add('disable');
+    mesiButton!.disabled = true;
+
+    const mosiButton = document.querySelector<HTMLButtonElement>('#mosi, #mosiActive');
+    mosiButton!.classList.add('disable');
+    mosiButton!.disabled = true;
+
+    const moesiButton = document.querySelector<HTMLButtonElement>('#moesi, #moesiActive');
+    moesiButton!.classList.add('disable');
+    moesiButton!.disabled = true;
+};
+
 const stepButton = document.getElementById("step");
 stepButton!.addEventListener('click', () => {
     // Move Cache through one step in the program
@@ -112,6 +172,8 @@ editor!.contentEditable = 'true';
 editor!.spellcheck = false;
 
 customizeProgram!.addEventListener('click', () => {
+    disableButtons();
+
     if (!isEditingProgram) {
         showProgramEditor(program);
         customizeProgram!.textContent = "Confirm";
