@@ -1,8 +1,9 @@
 import { memorySize, memory, systems, program } from '../main.ts';
 import { numCaches, removeCache, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
-import { type Event, type StepResult } from '../logic/system.ts';
+import { type Op, type Event, type StepResult } from '../logic/system.ts';
 import { resetSimulator } from './controls.ts';
+import { type Line } from '../logic/programEditor.ts';
 
 export function hexAddress(address: number): String {
     if (address < 0x0010) {
@@ -67,6 +68,36 @@ function updateMetricsSummary(): void {
     if (mostWriteBacks) mostWriteBacks.textContent = `Most Write Backs: ${getLeaders('writeBacks')}`;
 };
 
+export function renderInstructions(program: Line[]): void {
+    const instructionDiv = document.getElementById("instructions");
+    instructionDiv!.replaceChildren();
+    let currentInstruction: HTMLElement | null = null;
+
+    const instructionTable = document.createElement("table");
+    const instructionBody = instructionTable.createTBody();
+
+    for (let i = 0; i < program.length; i++) {
+        const op = program[i].instruction;
+        const instructionRow = instructionBody.insertRow();
+
+        if ((i + 1) == systems[0].pc) {
+            instructionRow.classList.add('activeInstruction');
+            currentInstruction = instructionRow;
+        }
+
+        const instructionCell = instructionRow.insertCell();
+
+        if (op.type == 'R') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)}`
+        } else if (op.type == 'W') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)} | Value: ${op.value}`
+        }
+    }
+
+    instructionDiv!.appendChild(instructionTable);
+    if (currentInstruction) scrollWithin(instructionDiv!, currentInstruction);
+}
+
 export function render(curStep: StepResult | null): void {
     // Render current step of whole application
     // Caches Render
@@ -116,33 +147,7 @@ export function render(curStep: StepResult | null): void {
     if (addressDiv && modifiedRow) scrollWithin(addressDiv, modifiedRow);
 
     // Instruction stack render
-    const instructionDiv = document.getElementById("instructions");
-    instructionDiv!.replaceChildren();
-    let currentInstruction: HTMLElement | null = null;
-
-    const instructionTable = document.createElement("table");
-    const instructionBody = instructionTable.createTBody();
-
-    for (let i = 0; i < program.length; i++) {
-        const op = program[i];
-        const instructionRow = instructionBody.insertRow();
-
-        if ((i + 1) == systems[0].pc) {
-            instructionRow.classList.add('activeInstruction');
-            currentInstruction = instructionRow;
-        }
-
-        const instructionCell = instructionRow.insertCell();
-
-        if (op.type == 'R') {
-            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)}`
-        } else if (op.type == 'W') {
-            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)} | Value: ${op.value}`
-        }
-    }
-
-    instructionDiv!.appendChild(instructionTable);
-    if (currentInstruction) scrollWithin(instructionDiv!, currentInstruction);
+    renderInstructions(program);
 
     // Event Log render
     const eventContent = document.getElementById("eventContent");

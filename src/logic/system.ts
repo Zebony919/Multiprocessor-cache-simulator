@@ -205,8 +205,7 @@ export class System {
     public step(): StepResult | null {
         if (this.pc >= this.program.length) return null;
 
-        const op = this.program[this.pc++];
-        return this.execute(op);
+        return this.execute(this.program[this.pc++]);
     }
 
     public load(program: Op[]): void {

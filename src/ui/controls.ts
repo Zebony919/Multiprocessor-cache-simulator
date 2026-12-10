@@ -1,6 +1,6 @@
-import { memory, systems, program } from '../main.ts';
-import { hexAddress, render } from './renders.ts';
-import { parseProgram } from '../logic/programEditor.ts';
+import { memory, systems, program, updateProgram } from '../main.ts';
+import { hexAddress, renderInstructions, render } from './renders.ts';
+import { type Line, parseProgram } from '../logic/programEditor.ts';
 
 export function resetSimulator() {
     memory.clearMemory();
@@ -17,7 +17,7 @@ export function resetSimulator() {
 
         system.clearEventList();
         system.clearCaches();
-        system.load(program);
+        system.load(program.map((line) => line.instruction));
     });
 
     render(null);
@@ -112,35 +112,33 @@ editor!.contentEditable = 'true';
 editor!.spellcheck = false;
 
 customizeProgram!.addEventListener('click', () => {
-    let editorInput: string;
-
     if (!isEditingProgram) {
-        showProgramEditor();
-        customizeProgram!.textContent = "Confirm"
+        showProgramEditor(program);
+        customizeProgram!.textContent = "Confirm";
+        customizeProgram!.classList.remove();
         customizeProgram!.classList.add('confirm');
         isEditingProgram = true;
         return;
-    } else {
-        editorInput = "";
     }
 
-    editorInput = editor.innerText;
-    const result = parseProgram(editorInput);
+    const result = parseProgram(editor.innerText);
 
     if (!result.ok) {
-        showProgramError(result.error);
+        showProgramError(result.error, result.program);
         return;
     }
 
-    // updateProgram(result.program);
+    updateProgram(result.program);
     isEditingProgram = false;
-    customizeProgram!.textContent = "Customize Program"
+    customizeProgram!.textContent = "Customize Program";
+    customizeProgram!.classList.remove();
     customizeProgram!.classList.add('customizeProgram-button');
     resetSimulator();
 })
 
-function showProgramEditor(): void {
+function showProgramEditor(program: Line[]): void {
     programStack!.replaceChildren();
+    editor.textContent = '';
 
     const editorHeader = document.createElement('div');
     editorHeader.classList.add('editor-header');
@@ -150,26 +148,51 @@ function showProgramEditor(): void {
     editorTitle.classList.add('editor-title');
 
     const editorFormat = document.createElement('h2');
-    editorFormat.textContent = "Type CacheId Address Value";
+    editorFormat.textContent = "R <cacheId> <address>  |  W <cacheId> <address> <value>";
     editorFormat.classList.add('editor-format');
 
     for (let i = 0; i < program.length; i++) {
-        const op = program[i];
+        const op = program[i].instruction;
 
         if (op.type == 'R') {
-            editor!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)}\n`;
+            editor.textContent += `${op.type} ${op.cacheId} ${hexAddress(op.address)}\n`;
         } else {
-            editor!.textContent += `${i + 1}. ${program[i].type} ${program[i].cacheId} ${hexAddress(program[i].address)} ${op.value}\n`;
+            editor.textContent += `${op.type} ${op.cacheId} ${hexAddress(op.address)} ${op.value}\n`;
         }
     }
 
     editorHeader.appendChild(editorTitle);
     editorHeader.appendChild(editorFormat);
-    programStack!.appendChild(editorHeader);
-    programStack!.appendChild(editor);
+    programStack!.append(editorHeader, editor);
+
+    const errorInformation = document.createElement('div');
+    errorInformation.id = 'errorInformation';
+    programStack!.appendChild(errorInformation);
 }
 
-function showProgramError(error: string[]): void {
-    // Render Editor like normal but with errors and the bottom and red instructions that mark invalid ones
-    return;
+function showProgramError(error: string[], program: Line[]): void {
+    const errorInformation = programStack!.querySelector<HTMLDivElement>('#errorInformation');
+    if (!errorInformation) return;
+    errorInformation.replaceChildren();
+    errorInformation.style.color = 'red';
+
+    const errorTitle = document.createElement('h1');
+    errorTitle.textContent = 'Invalid instructions';
+    errorInformation.appendChild(errorTitle);
+
+    const invalidLineNumbers = program.flatMap((line, index) =>
+        line.valid ? [] : [line.lineNumber ?? index + 1]
+    );
+
+    if (invalidLineNumbers.length > 0) {
+        const invalidLines = document.createElement('p');
+        invalidLines.textContent = `Invalid lines: ${invalidLineNumbers.join(', ')}`;
+        errorInformation.appendChild(invalidLines);
+    }
+
+    for (const message of error) {
+        const errorMessage = document.createElement('p');
+        errorMessage.textContent = message;
+        errorInformation.appendChild(errorMessage);
+    }
 }

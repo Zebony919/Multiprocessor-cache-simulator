@@ -3,7 +3,8 @@ import { numCaches } from '../ui/formBuilder.ts';
 
 export type Line = {
     valid: boolean;
-    Instruction: Op;
+    instruction: Op;
+    lineNumber?: number;
 }
 
 function isIntegerString(value: string): boolean {
@@ -16,7 +17,7 @@ export function parseProgram(program: string): { ok: boolean, error: string[], p
     const errors: string[] = [];
     const lines = program.split(/\r?\n/);
 
-    for (const rawLine of lines) {
+    for (const [index, rawLine] of lines.entries()) {
         const line = rawLine.trim();
         if (!line) continue;
 
@@ -24,43 +25,44 @@ export function parseProgram(program: string): { ok: boolean, error: string[], p
         let newLine: Line;
         let value: string = "0";
         let validLine = true;
-        const variable = line.split(" ");
+        const variable = line.split(/\s+/);
 
         const type = variable[0];
-        if (!(type == 'R' || type == 'W') &&
-            !(errors.includes("Instruction Type must only be R for read or W for write"))) {
-            errors.push("Instruction Type must only be R for read or W for write");
+        const expectedCount = type === 'R' ? 3 : type === 'W' ? 4 : 0;
+        if (expectedCount === 0 || variable.length !== expectedCount) {
+            const message = "Use R <cacheId> <address> or W <cacheId> <address> <value>";
+            if (!errors.includes(message)) errors.push(message);
             validLine = false;
         }
 
         const cacheId = Number(variable[1]);
-        if (!(cacheId >= 0 && cacheId <= numCaches) &&
-            !(errors.includes("CacheId must be for one of the existing caches"))) {
-            errors.push("CacheId must be for one of the existing caches");
+        if (!Number.isInteger(cacheId) || cacheId < 0 || cacheId >= numCaches) {
+            const message = "CacheId must be for one of the existing caches";
+            if (!errors.includes(message)) errors.push(message);
             validLine = false;
         }
 
         const address = Number(variable[2]);
-        if (!(address >= 0 && address <= 0xFF) &&
-            !(errors.includes("Address out of bounds"))) {
-            errors.push("Address out of bounds");
+        if (!Number.isInteger(address) || address < 0 || address > 0xFF) {
+            const message = "Address out of bounds";
+            if (!errors.includes(message)) errors.push(message);
             validLine = false;
         }
 
         if (variable[0] == 'W') {
-            value = variable[3];
+            value = variable[3] ?? "";
 
-            if (!isIntegerString(value) &&
-            !(errors.includes("Written values must be Integers"))) {
-                errors.push("Written values must be Integers");
+            if (!isIntegerString(value)) {
+                const message = "Written values must be Integers";
+                if (!errors.includes(message)) errors.push(message);
                 validLine = false;
             }
         }
 
         if (type == 'R') {
-            newLine = { valid: validLine, Instruction: { cacheId: cacheId, type: 'R', address: address }}
+            newLine = { valid: validLine, lineNumber: index + 1, instruction: { cacheId: cacheId, type: 'R', address: address }}
         } else {
-            newLine = { valid: validLine, Instruction: { cacheId: cacheId, type: 'W', address: address, value: Number(value) }}
+            newLine = { valid: validLine, lineNumber: index + 1, instruction: { cacheId: cacheId, type: 'W', address: address, value: Number(value) }}
         }
 
         newProgram.push(newLine);
