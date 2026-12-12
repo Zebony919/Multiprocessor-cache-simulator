@@ -5,16 +5,21 @@ export type Line = {
     valid: boolean;
     instruction: Op;
     lineNumber?: number;
-}
+};
+
+export type errorLine = {
+    index: number;
+    errors: string[];
+};
 
 function isIntegerString(value: string): boolean {
   // Optional leading minus sign, followed by one or more digits
   return /^-?\d+$/.test(value.trim());
-}
+};
 
-export function parseProgram(program: string): { ok: boolean, error: string[], program: Line[] } {
+export function parseProgram(program: string): { ok: boolean, error: errorLine[], program: Line[] } {
     let newProgram: Line[] = [];
-    const errors: string[] = [];
+    const errorLines: errorLine[] = [];
     const lines = program.split(/\r?\n/);
 
     for (const [index, rawLine] of lines.entries()) {
@@ -24,49 +29,45 @@ export function parseProgram(program: string): { ok: boolean, error: string[], p
         // Parser Logic
         let newLine: Line;
         let value: string = "0";
-        let validLine = true;
+        const lineErrors: string[] = [];
         const variable = line.split(/\s+/);
 
-        const type = variable[0];
-        const expectedCount = type === 'R' ? 3 : type === 'W' ? 4 : 0;
+        const type = variable[1];
+        const expectedCount = type === 'R' ? 4 : type === 'W' ? 5 : 0;
         if (expectedCount === 0 || variable.length !== expectedCount) {
-            const message = "Use R <cacheId> <address> or W <cacheId> <address> <value>";
-            if (!errors.includes(message)) errors.push(message);
-            validLine = false;
+            lineErrors.push("Invalid Format");
         }
 
-        const cacheId = Number(variable[1]);
+        const cacheId = Number(variable[2]);
         if (!Number.isInteger(cacheId) || cacheId < 0 || cacheId >= numCaches) {
-            const message = "CacheId must be for one of the existing caches";
-            if (!errors.includes(message)) errors.push(message);
-            validLine = false;
+            lineErrors.push("CacheId must be for one of the existing caches");
         }
 
-        const address = Number(variable[2]);
+        const address = Number(variable[3]);
         if (!Number.isInteger(address) || address < 0 || address > 0xFF) {
-            const message = "Address out of bounds";
-            if (!errors.includes(message)) errors.push(message);
-            validLine = false;
+            lineErrors.push("Address out of bounds");
         }
 
-        if (variable[0] == 'W') {
-            value = variable[3] ?? "";
+        if (variable[1] == 'W') {
+            value = variable[4] ?? "";
 
             if (!isIntegerString(value)) {
-                const message = "Written values must be Integers";
-                if (!errors.includes(message)) errors.push(message);
-                validLine = false;
+                lineErrors.push("Written values must be Integers");
             }
         }
 
+        if (lineErrors.length > 0) {
+            errorLines.push({ index, errors: lineErrors });
+        }
+
         if (type == 'R') {
-            newLine = { valid: validLine, lineNumber: index + 1, instruction: { cacheId: cacheId, type: 'R', address: address }}
+            newLine = { valid: lineErrors.length === 0, lineNumber: index + 1, instruction: { cacheId: cacheId, type: 'R', address: address }}
         } else {
-            newLine = { valid: validLine, lineNumber: index + 1, instruction: { cacheId: cacheId, type: 'W', address: address, value: Number(value) }}
+            newLine = { valid: lineErrors.length === 0, lineNumber: index + 1, instruction: { cacheId: cacheId, type: 'W', address: address, value: Number(value) }}
         }
 
         newProgram.push(newLine);
     }
 
-    return { ok: errors.length === 0, error: errors, program: newProgram };
+    return { ok: errorLines.length === 0, error: errorLines, program: newProgram };
 }

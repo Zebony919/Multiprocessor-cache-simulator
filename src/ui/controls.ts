@@ -1,6 +1,6 @@
 import { memory, systems, program, updateProgram } from '../main.ts';
-import { hexAddress, renderInstructions, render } from './renders.ts';
-import { type Line, parseProgram } from '../logic/programEditor.ts';
+import { hexAddress, render } from './renders.ts';
+import { type Line, type errorLine, parseProgram } from '../logic/programEditor.ts';
 
 export function resetSimulator() {
     memory.clearMemory();
@@ -170,6 +170,7 @@ const editor = document.createElement('div');
 editor!.classList.add('editor');
 editor!.contentEditable = 'true';
 editor!.spellcheck = false;
+editor.style.marginTop = '20px';
 
 customizeProgram!.addEventListener('click', () => {
     disableButtons();
@@ -206,20 +207,28 @@ function showProgramEditor(program: Line[]): void {
     editorHeader.classList.add('editor-header');
 
     const editorTitle = document.createElement('h2');
-    editorTitle.textContent = 'Add, Remove, or Edit any instruction in the form of:';
+    editorTitle.textContent = 'Add, Remove, or Edit any instruction in the form of either:';
     editorTitle.classList.add('editor-title');
 
-    const editorFormat = document.createElement('h2');
-    editorFormat.textContent = "R <cacheId> <address>  |  W <cacheId> <address> <value>";
+    const editorFormat = document.createElement('div');
+    
+    const readFormat = document.createElement('h2');
+    readFormat.textContent = 'R <cacheId> <address>';
+
+    const writeFormat = document.createElement('h2');
+    writeFormat.textContent = 'W <cacheId> <address> <value>';
+
     editorFormat.classList.add('editor-format');
+    editorFormat.appendChild(readFormat);
+    editorFormat.appendChild(writeFormat);
 
     for (let i = 0; i < program.length; i++) {
         const op = program[i].instruction;
 
         if (op.type == 'R') {
-            editor.textContent += `${op.type} ${op.cacheId} ${hexAddress(op.address)}\n`;
+            editor.textContent += `${i + 1}. ${op.type} ${op.cacheId} ${hexAddress(op.address)}\n`;
         } else {
-            editor.textContent += `${op.type} ${op.cacheId} ${hexAddress(op.address)} ${op.value}\n`;
+            editor.textContent += `${i + 1}. ${op.type} ${op.cacheId} ${hexAddress(op.address)} ${op.value}\n`;
         }
     }
 
@@ -232,29 +241,40 @@ function showProgramEditor(program: Line[]): void {
     programStack!.appendChild(errorInformation);
 }
 
-function showProgramError(error: string[], program: Line[]): void {
+function showProgramError(errors: errorLine[], program: Line[]): void {
     const errorInformation = programStack!.querySelector<HTMLDivElement>('#errorInformation');
     if (!errorInformation) return;
     errorInformation.replaceChildren();
+    errorInformation.style.marginTop = '20px';
     errorInformation.style.color = 'red';
 
     const errorTitle = document.createElement('h1');
-    errorTitle.textContent = 'Invalid instructions';
+    errorTitle.textContent = 'Invalid Lines:';
+    errorTitle.style.margin = '10px';
     errorInformation.appendChild(errorTitle);
 
     const invalidLineNumbers = program.flatMap((line, index) =>
         line.valid ? [] : [line.lineNumber ?? index + 1]
     );
 
-    if (invalidLineNumbers.length > 0) {
-        const invalidLines = document.createElement('p');
-        invalidLines.textContent = `Invalid lines: ${invalidLineNumbers.join(', ')}`;
-        errorInformation.appendChild(invalidLines);
-    }
+    for (let i = 0; i < invalidLineNumbers.length; i++) {
+        const invalidLine = document.createElement('div');
+        invalidLine.classList.add('invalid-line');
 
-    for (const message of error) {
-        const errorMessage = document.createElement('p');
-        errorMessage.textContent = message;
-        errorInformation.appendChild(errorMessage);
+        const lineIndex = document.createElement('p');
+        lineIndex.textContent = `- Line ${invalidLineNumbers[i]}`;
+
+        const lineErrors = document.createElement('div');
+        lineErrors.classList.add('invalid-line-errors');
+
+        for (let j = 0; j < errors[i].errors.length; j++) {
+            const error = document.createElement('p');
+            error.textContent = errors[i].errors[j];
+            lineErrors.appendChild(error);
+        }
+
+        invalidLine.appendChild(lineIndex);
+        invalidLine.appendChild(lineErrors);
+        errorInformation.appendChild(invalidLine);
     }
 }
