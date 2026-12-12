@@ -3,7 +3,16 @@ import { numCaches, removeCache, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type Op, type Event, type StepResult } from '../logic/system.ts';
 import { resetSimulator } from './controls.ts';
-import { type Line } from '../logic/programEditor.ts';
+
+let cacheActionsDisabled = false;
+
+export function setCacheActionsDisabled(disabled: boolean): void {
+    cacheActionsDisabled = disabled;
+    document.querySelectorAll<HTMLButtonElement>('#editCache, #removeCache').forEach((button) => {
+        button.disabled = disabled;
+        button.classList.toggle('disable', disabled);
+    });
+}
 
 export function hexAddress(address: number): String {
     if (address < 0x0010) {
@@ -237,6 +246,8 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     const editCacheButton = document.createElement("button");
     editCacheButton.id = "editCache";
     editCacheButton.textContent = "Edit";
+    editCacheButton.disabled = cacheActionsDisabled;
+    editCacheButton.classList.toggle('disable', cacheActionsDisabled);
 
     editCacheButton.addEventListener('click', () => {
         renderForm("Edit Cache", "Submit", cache);
@@ -246,6 +257,8 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     const removeCacheButton = document.createElement("button");
     removeCacheButton.id = "removeCache";
     removeCacheButton.textContent = "x";
+    removeCacheButton.disabled = cacheActionsDisabled;
+    removeCacheButton.classList.toggle('disable', cacheActionsDisabled);
 
     removeCacheButton.addEventListener('click', () => {
         removeCache(id);

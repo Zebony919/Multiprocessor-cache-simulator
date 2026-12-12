@@ -32,26 +32,28 @@ export function parseProgram(program: string): { ok: boolean, error: errorLine[]
         const lineErrors: string[] = [];
         const variable = line.split(/\s+/);
 
-        const type = variable[1];
-        const expectedCount = type === 'R' ? 4 : type === 'W' ? 5 : 0;
+        const type = variable[0];
+        const expectedCount = type === 'R' ? 3 : type === 'W' ? 4 : 0;
         if (expectedCount === 0 || variable.length !== expectedCount) {
             lineErrors.push("Invalid Format");
         }
 
-        const cacheId = Number(variable[2]);
+        const cacheId = Number(variable[1]);
         if (!Number.isInteger(cacheId) || cacheId < 0 || cacheId >= numCaches) {
             lineErrors.push("CacheId must be for one of the existing caches");
         }
 
-        const address = Number(variable[3]);
+        const address = Number(variable[2]);
         if (!Number.isInteger(address) || address < 0 || address > 0xFF) {
             lineErrors.push("Address out of bounds");
         }
 
-        if (variable[1] == 'W') {
-            value = variable[4] ?? "";
+        if (type == 'W') {
+            value = variable[3] ?? "";
 
-            if (!isIntegerString(value)) {
+            if (value == "") {
+                lineErrors.push("Write instructions must have a value");
+            } else if (!isIntegerString(value)) {
                 lineErrors.push("Written values must be Integers");
             }
         }

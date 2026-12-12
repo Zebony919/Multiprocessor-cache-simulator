@@ -152,17 +152,23 @@ input[type="range"] {
   padding: 10px;
 }
 
-#addCache:hover, .customizeProgram-button:hover {
+#addCache:hover, .customizeProgram-button:hover,
+#addCache.disable {
   background-color: rgb(0, 56, 0);
   cursor: pointer;
 }
 
 .confirm {
+  width: 180px;
+  height: 30px;
+
+  color: white;
   background-color: purple;
 }
 
 .confirm:hover {
   background-color: rgb(78, 0, 78);
+  cursor: pointer;
 }
 
 #editCache, #removeCache {
@@ -198,6 +204,18 @@ input[type="range"] {
 
 #removeCache:hover {
   background-color: rgb(114, 0, 0);
+}
+
+#editCache.disable, #editCache.disable:hover {
+  background-color: rgb(73, 0, 73);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+#removeCache.disable, #removeCache.disable:hover {
+  background-color: rgb(114, 0, 0);
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 #instruction-buttons {
@@ -309,9 +327,38 @@ input[type="range"] {
 }
 
 .editor {
-  white-space: pre-wrap;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  resize: none;
+  color: white;
+  -webkit-text-fill-color: white;
+  caret-color: white;
+  background: transparent;
+  font: inherit;
+  white-space: pre;
   line-height: 30px;
   padding-left: 10px;
+  overflow: hidden;
+}
+
+.editor-container {
+  display: flex;
+  margin-top: 20px;
+}
+
+.line-number-gutter {
+  flex: none;
+  padding: 0 8px;
+  color: rgb(200, 200, 200);
+  text-align: right;
+  line-height: 30px;
+  user-select: none;
+  border-right: 1px solid rgb(255 255 255 / 35%);
 }
 
 #addresses table {
