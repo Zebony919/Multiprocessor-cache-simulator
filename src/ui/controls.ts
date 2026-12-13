@@ -1,6 +1,8 @@
-import { memory, systems, program, updateProgram } from '../main.ts';
+import { memory, systems, program, showPage, updateProgram } from '../main.ts';
 import { hexAddress, render, setCacheActionsDisabled } from './renders.ts';
 import { type Line, type errorLine, parseProgram } from '../logic/programEditor.ts';
+import { renderTutorial } from './tutorialRender.ts';
+import { renderGames } from './gamesRender.ts';
 
 export function resetSimulator() {
     memory.clearMemory();
@@ -94,6 +96,24 @@ function disableButtons(): void {
     addNewCacheButton!.classList.add('disable');
     addNewCacheButton!.disabled = true;
 };
+
+const homeNavButton = document.getElementById("home-render");
+homeNavButton!.addEventListener('click', () => {
+    showPage('home');
+    render(null);
+})
+
+const tutorialNavButton = document.getElementById("tutorial-render");
+tutorialNavButton!.addEventListener('click', () => {
+    showPage('tutorial');
+    renderTutorial();
+})
+
+const gamesNavButton = document.getElementById("games-render");
+gamesNavButton!.addEventListener('click', () => {
+    showPage('games');
+    renderGames();
+})
 
 const stepButton = document.getElementById("step");
 stepButton!.addEventListener('click', () => {

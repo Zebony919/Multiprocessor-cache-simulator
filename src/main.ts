@@ -22,6 +22,20 @@ const MOSISystem = new System(numCaches, MOSImemory, 'MOSI');
 const MESISystem = new System(numCaches, MESImemory, 'MESI');
 const MOESISystem = new System(numCaches, MOESImemory, 'MOESI');
 
+const pages = {
+    home: document.getElementById('main-container'),
+    tutorial: document.getElementById('tutorial-page'),
+    games: document.getElementById('games-page'),
+};
+
+type Page = keyof typeof pages;
+
+export function showPage(activePage: Page): void {
+    for (const [name, element] of Object.entries(pages)) {
+        element!.hidden = name !== activePage;
+    }
+}
+
 export const systems: System[] = [
     system,
     MSISystem,

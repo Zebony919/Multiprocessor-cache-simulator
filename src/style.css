@@ -53,6 +53,19 @@ input[type="range"] {
   padding-bottom: 10px;
 }
 
+#home-render, #tutorial-render, #games-render {
+  width: 80px;
+
+  background-color: purple;
+
+  font-size: 18px;
+}
+
+#home-render:hover, #tutorial-render:hover, #games-render:hover {
+  background-color: rgb(80, 0, 80);
+  cursor: pointer;
+}
+
 #newCacheForm {
   position: fixed;
   inset: 0;
