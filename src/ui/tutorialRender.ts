@@ -1,7 +1,6 @@
 export function renderTutorial(): void {
-    const mainContainer = document.getElementById('main-container');
     const tutorialPage = document.getElementById('tutorial-page');
-    if (!mainContainer || !tutorialPage) return;
+    if (!tutorialPage) return;
 
     tutorialPage.hidden = false;
     tutorialPage.replaceChildren();

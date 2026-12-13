@@ -24,6 +24,7 @@ const MOESISystem = new System(numCaches, MOESImemory, 'MOESI');
 
 const pages = {
     home: document.getElementById('main-container'),
+    information: document.getElementById('information-page'),
     tutorial: document.getElementById('tutorial-page'),
     games: document.getElementById('games-page'),
 };

@@ -1,6 +1,7 @@
 import { memory, systems, program, showPage, updateProgram } from '../main.ts';
 import { hexAddress, render, setCacheActionsDisabled } from './renders.ts';
 import { type Line, type errorLine, parseProgram } from '../logic/programEditor.ts';
+import { renderInformation } from './informationRender.ts';
 import { renderTutorial } from './tutorialRender.ts';
 import { renderGames } from './gamesRender.ts';
 
@@ -101,6 +102,12 @@ const homeNavButton = document.getElementById("home-render");
 homeNavButton!.addEventListener('click', () => {
     showPage('home');
     render(null);
+})
+
+const informationNavButton = document.getElementById("information-render");
+informationNavButton!.addEventListener('click', () => {
+    showPage('information');
+    renderInformation();
 })
 
 const tutorialNavButton = document.getElementById("tutorial-render");
