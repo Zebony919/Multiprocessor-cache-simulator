@@ -6,7 +6,8 @@ export function renderTutorial(): void {
     tutorialPage.replaceChildren();
 
     const testElement = document.createElement('h1');
-    testElement.textContent = "New tutorial page rendered";
+    testElement.style.color = 'white';
+    testElement.textContent = "Tutorial";
 
     tutorialPage.appendChild(testElement);
 }

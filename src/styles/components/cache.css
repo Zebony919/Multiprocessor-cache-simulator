@@ -1,0 +1,21 @@
+#cache-container {
+  width: 100%;
+  height: 120vh;
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#caches {
+  width: 100%;
+  height: 100%;
+  padding-left: 20px;
+  place-items: center;
+
+  overflow-y: auto;
+}
+
+.setWayCell {
+  background-color: white;
+}

@@ -1,0 +1,144 @@
+#cancelButton:hover {
+  background-color: rgb(105, 0, 0);
+}
+
+#submitButton:hover {
+  background-color: rgb(0, 48, 0);
+}
+
+.button {
+  width: 100px;
+  height: 40px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#addCache-container {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+#addCache, .customizeProgram-button {
+  width: 120px;
+  height: 30px;
+
+  color: white;
+  background-color: green;
+}
+
+#addCache {
+  margin-left:30px;
+}
+
+.customizeProgram-button {
+  width: 180px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 10px;
+}
+
+#addCache:hover, .customizeProgram-button:hover,
+#addCache.disable {
+  background-color: rgb(0, 56, 0);
+  cursor: pointer;
+}
+
+.confirm {
+  width: 180px;
+  height: 30px;
+
+  color: white;
+  background-color: purple;
+}
+
+.confirm:hover {
+  background-color: rgb(78, 0, 78);
+  cursor: pointer;
+}
+
+#editCache, #removeCache {
+  height: 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 15px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+}
+
+#editCache {
+  width: 40px;
+  background-color: purple;
+}
+
+#editCache:hover {
+  background-color: rgb(73, 0, 73);
+}
+
+#removeCache {
+  width: 25px;
+  background-color: red;
+  
+  margin-right: 20px;
+  padding-bottom: 5px;
+}
+
+#removeCache:hover {
+  background-color: rgb(114, 0, 0);
+}
+
+#editCache.disable, #editCache.disable:hover {
+  background-color: rgb(73, 0, 73);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+#removeCache.disable, #removeCache.disable:hover {
+  background-color: rgb(114, 0, 0);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+#instruction-buttons {
+  margin: 20px;
+}
+
+#step, #previous, #reset {
+  background-color: white;
+  border: 1px solid darkblue;
+}
+
+#step:hover, #previous:hover, #reset:hover, 
+#step.disable, #previous.disable, #reset.disable {
+  background-color: rgb(107, 107, 107);
+}
+
+#msi, #mesi, #mosi, #moesi {
+  background-color: #0b8300;
+}
+
+#msi:hover, #mesi:hover, #mosi:hover, #moesi:hover,
+#msiActive, #mesiActive, #mosiActive, #moesiActive {
+  background-color: #1aff00;
+}
+
+#msi.disable, 
+#mesi.disable, 
+#mosi.disable, 
+#moesi.disable,
+#msiActive.disable,
+#mesiActive.disable,
+#mosiActive.disable,
+#moesiActive.disable {
+  background-color: #0b8300;
+}

@@ -1,0 +1,68 @@
+.editor-header {
+  border-bottom: 2px solid white;
+}
+
+.editor-title {
+  display: flex;
+  justify-content: center;
+
+  padding: 10px;
+  text-align: center;
+}
+
+.editor-format {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 17px;
+
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.editor {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  resize: none;
+  color: white;
+  -webkit-text-fill-color: white;
+  caret-color: white;
+  background: transparent;
+  font: inherit;
+  white-space: pre;
+  line-height: 30px;
+  padding-left: 10px;
+  overflow: hidden;
+}
+
+.editor-container {
+  display: flex;
+  margin-top: 20px;
+}
+
+.line-number-gutter {
+  flex: none;
+  padding: 0 8px;
+  color: rgb(200, 200, 200);
+  text-align: right;
+  line-height: 30px;
+  user-select: none;
+  border-right: 1px solid rgb(255 255 255 / 35%);
+}
+
+.invalid-line {
+  margin: 10px;
+}
+
+.invalid-line-errors {
+  margin-left: 20px;
+}

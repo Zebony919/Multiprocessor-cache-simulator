@@ -1,4 +1,4 @@
-import './style.css'
+import './styles/main.css'
 import { Memory } from './logic/memory.ts';
 import { System, type Op } from './logic/system.ts';
 import { type ProtocolType } from './logic/protocols.ts';
@@ -6,6 +6,7 @@ import { render } from './ui/renders.ts';
 import { numCaches } from './ui/formBuilder.ts';
 import type { Line } from './logic/programEditor.ts'
 import { enableButtons} from './ui/controls.ts';
+import { renderInformation} from './ui/informationRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
@@ -94,3 +95,7 @@ systems.forEach((system) => {
 });
 
 render(null);
+
+// Remove this to have home page as default again
+showPage('information');
+renderInformation();

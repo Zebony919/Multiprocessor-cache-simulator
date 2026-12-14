@@ -6,7 +6,8 @@ export function renderInformation(): void {
     informationPage.replaceChildren();
 
     const testElement = document.createElement('h1');
-    testElement.textContent = "New information page rendered";
+    testElement.style.color = 'white';
+    testElement.textContent = "Information";
 
     informationPage.appendChild(testElement);
 }

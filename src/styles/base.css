@@ -1,0 +1,27 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 2em;
+  font-weight: bold;
+}
+
+table {
+  background-color: black;
+  border-collapse: separate;
+  border-spacing: 2px;
+  padding: 10px;
+  margin: 10px;
+}
+
+td {
+  height: 50px;
+  width: 80px;
+  text-align: center;
+}
+
+input[type="range"] {
+  width: 300px;
+}
