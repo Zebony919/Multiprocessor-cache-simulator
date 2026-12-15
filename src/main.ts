@@ -7,6 +7,7 @@ import { numCaches } from './ui/formBuilder.ts';
 import type { Line } from './logic/programEditor.ts'
 import { enableButtons} from './ui/controls.ts';
 import { renderInformation} from './ui/informationRender.ts';
+import { renderTutorial } from './ui/tutorialRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
@@ -97,5 +98,5 @@ systems.forEach((system) => {
 render(null);
 
 // Remove this to have home page as default again
-showPage('information');
-renderInformation();
+showPage('tutorial');
+renderTutorial();

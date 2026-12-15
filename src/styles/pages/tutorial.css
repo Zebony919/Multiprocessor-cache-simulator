@@ -1,0 +1,19 @@
+#tutorial-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    color: white;
+}
+
+#tutorial-page h1 {
+    font-size: 50px;
+    padding: 40px;
+}
+
+.tutorial-intro {
+    @apply w-[80%] md:w-[60%];
+
+    font-size: 20px;
+    text-align: center;
+}
