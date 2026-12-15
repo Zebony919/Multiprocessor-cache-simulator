@@ -32,3 +32,13 @@
   padding: 16px;
   border-top: 1px solid rgb(255 255 255 / 20%);
 }
+
+.dropdown-title {
+  font-size: 20px;
+}
+
+.dropdown-content {
+  display: flex;
+  flex-direction: column; 
+  gap: 20px;
+}
