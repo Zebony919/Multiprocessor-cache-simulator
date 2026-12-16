@@ -1,6 +1,8 @@
 #tutorial-page {
     display: flex;
     flex-direction: column;
+    gap: 50px;
+
     color: white;
     min-height: 100vh;
     background-color: rgb(0, 174, 255);
@@ -145,4 +147,111 @@
 
 .tutorial-stack-panel {
   max-width: 100%;
+}
+
+.tutorial-eventMetrics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: clamp(24px, 3vw, 48px);
+    width: 90%;
+    max-width: 1400px;
+    margin: 32px auto;
+}
+
+.tutorial-event-section,
+.tutorial-eventMetrics > section {
+    min-width: 0;
+}
+
+.tutorial-event-section {
+    width: 100%;
+    margin: 0;
+    align-items: stretch;
+}
+
+.tutorial-event-log {
+    width: 100%;
+    max-width: 500px;
+    box-sizing: border-box;
+}
+
+.tutorial-event-section > p {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 20px;
+}
+
+.tutorial-metrics-description {
+    max-width: 100%;
+    margin: 0 20px 24px;
+    margin-top: 50px;
+}
+
+.tutorial-metricsTitle {
+    margin: 0 20px 8px;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: bold;
+}
+
+.tutorial-metricsTable {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 12px;
+}
+
+.tutorial-metricsContent {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+.tutorial-metricsContent table {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    table-layout: fixed;
+}
+
+.tutorial-metricsContent td {
+    width: 25%;
+    height: clamp(44px, 5vw, 70px);
+    font-size: clamp(14px, 2vw, 25px);
+}
+
+.tutorial-summaryContent {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px 0 0;
+}
+
+.tutorial-summaryTitle {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 32px);
+    white-space: nowrap;
+}
+
+.tutorial-summaryInfo {
+    font-size: clamp(14px, 1.6vw, 20px);
+}
+
+@media (max-width: 760px) {
+    .tutorial-eventMetrics {
+        grid-template-columns: minmax(0, 1fr);
+        width: 90%;
+    }
+
+    .tutorial-event-log {
+        height: 500px;
+    }
+
+    .tutorial-summaryContent {
+        justify-content: flex-start;
+    }
 }

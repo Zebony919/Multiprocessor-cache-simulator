@@ -1,7 +1,7 @@
 import { memorySize, memory, systems, program } from '../main.ts';
 import { numCaches, removeCache, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
-import { type Op, type Event, type StepResult } from '../logic/system.ts';
+import { type Op, type Event, type StepResult, System } from '../logic/system.ts';
 import { type Memory } from '../logic/memory.ts';
 import { type Line } from '../logic/programEditor.ts';
 import { resetSimulator } from './controls.ts';
@@ -57,10 +57,7 @@ function describeEvent(event: Event): string {
     }`;
 };
 
-function updateMetricsSummary(): void {
-    const mostHits = document.getElementById("mostHits");
-    const mostMisses = document.getElementById("mostMisses");
-    const mostWriteBacks = document.getElementById("mostWriteBacks");
+export function updateMetricsSummary(summaryContainer?: HTMLElement): void {
     const protocolMetrics = systems.slice(1).map((system) => ({
         protocol: system.protocolType,
         ...system.getMetrics(),
@@ -74,9 +71,28 @@ function updateMetricsSummary(): void {
             .join(', ');
     };
 
-    if (mostHits) mostHits.textContent = `Most Hits: ${getLeaders('hits')}`;
-    if (mostMisses) mostMisses.textContent = `Most Misses: ${getLeaders('misses')}`;
-    if (mostWriteBacks) mostWriteBacks.textContent = `Most Write Backs: ${getLeaders('writeBacks')}`;
+    const summaries = [
+        ['Most Hits', getLeaders('hits')],
+        ['Most Misses', getLeaders('misses')],
+        ['Most Write Backs', getLeaders('writeBacks')],
+    ] as const;
+
+    if (summaryContainer) {
+        summaryContainer.replaceChildren();
+        for (const [label, protocols] of summaries) {
+            const summary = document.createElement('p');
+            summary.textContent = `${label}: ${protocols}`;
+            summaryContainer.append(summary);
+        }
+        return;
+    }
+
+    const mostHits = document.getElementById("mostHits");
+    const mostMisses = document.getElementById("mostMisses");
+    const mostWriteBacks = document.getElementById("mostWriteBacks");
+    if (mostHits) mostHits.textContent = `${summaries[0][0]}: ${summaries[0][1]}`;
+    if (mostMisses) mostMisses.textContent = `${summaries[1][0]}: ${summaries[1][1]}`;
+    if (mostWriteBacks) mostWriteBacks.textContent = `${summaries[2][0]}: ${summaries[2][1]}`;
 };
 
 export function render(curStep: StepResult | null): void {
@@ -96,8 +112,12 @@ export function render(curStep: StepResult | null): void {
 
     const instructionDiv = document.getElementById("instructions");
     if (instructionDiv) renderInstructionStack(instructionDiv, program, systems[0].pc);
-    renderEventLog();
-    renderMetricsTable();
+
+    const eventContent = document.getElementById("eventContent");
+    if (eventContent) renderEventLog(eventContent, systems[0]);
+
+    const metricsContent = document.getElementById("metricsContent");
+    if (metricsContent) renderMetricsTable(metricsContent);
 };
 
 export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
@@ -276,76 +296,74 @@ export function renderInstructionStack(
     if (currentInstruction) scrollWithin(instructionDiv, currentInstruction);
 }
 
-export function renderEventLog() {
-    const eventContent = document.getElementById("eventContent");
-    if (eventContent) {
-        eventContent.replaceChildren();
+export function renderEventLog(
+    addressDiv: HTMLElement,
+    system: System,
+) {
+    addressDiv.replaceChildren();
 
-        for (let i = 0; i < systems[0].allEvents.length; i++) {
-            const curEvents = systems[0].allEvents[i];
+    for (let i = 0; i < system.allEvents.length; i++) {
+        const curEvents = system.allEvents[i];
 
-            const stepHeading = document.createElement('p');
-            stepHeading.textContent = `Step ${i + 1}`;  
-            stepHeading.style.fontWeight = 'bold';
-            stepHeading.style.paddingTop = '20px';
-            stepHeading.style.paddingLeft = '20px';
+        const stepHeading = document.createElement('p');
+        stepHeading.textContent = `Step ${i + 1}`;  
+        stepHeading.style.fontWeight = 'bold';
+        stepHeading.style.paddingTop = '20px';
+        stepHeading.style.paddingLeft = '20px';
 
-            eventContent.appendChild(stepHeading);
+        addressDiv.appendChild(stepHeading);
 
-            for (let j = 0; j < curEvents.length; j++) {
-                const event = curEvents[j];
-                const newLog = document.createElement('p');
+        for (let j = 0; j < curEvents.length; j++) {
+            const event = curEvents[j];
+            const newLog = document.createElement('p');
 
-                newLog.textContent = describeEvent(event);
-                newLog.style.paddingLeft = '20px';
+            newLog.textContent = describeEvent(event);
+            newLog.style.paddingLeft = '20px';
 
-                eventContent.appendChild(newLog);
-            }
+            addressDiv.appendChild(newLog);
         }
     }
 }
 
-export function renderMetricsTable() {
-    const metricsContent = document.getElementById("metricsContent");
-    if (metricsContent) {
-        metricsContent.replaceChildren();
+export function renderMetricsTable(
+    addressDiv: HTMLElement
+) {
+    addressDiv.replaceChildren();
 
-        const table = document.createElement("table");
-        const body = table.createTBody();
+    const table = document.createElement("table");
+    const body = table.createTBody();
 
-        const headerRow = body.insertRow();
-        headerRow.style.fontWeight = 'bold';
-        headerRow.insertCell().textContent = 'Protocol';
-        headerRow.insertCell().textContent = "Hits";
-        headerRow.insertCell().textContent = "Misses";
-        headerRow.insertCell().textContent = "Write-backs";
+    const headerRow = body.insertRow();
+    headerRow.style.fontWeight = 'bold';
+    headerRow.insertCell().textContent = 'Protocol';
+    headerRow.insertCell().textContent = "Hits";
+    headerRow.insertCell().textContent = "Misses";
+    headerRow.insertCell().textContent = "Write-backs";
 
-        const MSIRow = body.insertRow();
-        MSIRow.insertCell().textContent = 'MSI';
-        MSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
-        MSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
-        MSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
+    const MSIRow = body.insertRow();
+    MSIRow.insertCell().textContent = 'MSI';
+    MSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
+    MSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
+    MSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
 
-        const MOSIRow = body.insertRow();
-        MOSIRow.insertCell().textContent = 'MOSI';
-        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
-        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
-        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
+    const MOSIRow = body.insertRow();
+    MOSIRow.insertCell().textContent = 'MOSI';
+    MOSIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
+    MOSIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
+    MOSIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
 
-        const MESIRow = body.insertRow();
-        MESIRow.insertCell().textContent = 'MESI';
-        MESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
-        MESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
-        MESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
+    const MESIRow = body.insertRow();
+    MESIRow.insertCell().textContent = 'MESI';
+    MESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
+    MESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
+    MESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
 
-        const MOESIRow = body.insertRow();
-        MOESIRow.insertCell().textContent = 'MOESI';
-        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().hits);
-        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().misses);
-        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().writeBacks);
+    const MOESIRow = body.insertRow();
+    MOESIRow.insertCell().textContent = 'MOESI';
+    MOESIRow.insertCell().textContent = String(systems[4].getMetrics().hits);
+    MOESIRow.insertCell().textContent = String(systems[4].getMetrics().misses);
+    MOESIRow.insertCell().textContent = String(systems[4].getMetrics().writeBacks);
 
-        metricsContent.appendChild(table);
-    }
-
+    addressDiv.appendChild(table);
     updateMetricsSummary();
 }

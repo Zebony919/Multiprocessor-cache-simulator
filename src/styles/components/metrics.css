@@ -1,4 +1,5 @@
-#metricsTable {
+#metricsTable,
+.tutorial-metricsTable {
   width: 800px;
   height: 400px;
 
@@ -11,26 +12,32 @@
   margin: 20px;
 }
 
-#metricsContent {
+#metricsContent,
+.tutorial-metricsContent {
   width: 100%;
   height: 100%;
 }
 
-#metricsContent td {
+#metricsContent td,
+.tutorial-metricsContent td {
   width: 200px;
   height: 70px;
 
   font-size: 25px;
+  color: black;
   background-color: white;
 }
 
-#metricsTitle, #summaryTitle {
+#metricsTitle,
+#summaryTitle,
+.tutorial-summaryTitle {
   color: white;
   font-size: 50px;
   font-weight: normal;
 }
 
-#summaryContent {
+#summaryContent,
+.tutorial-summaryContent {
   width: 100%;
 
   display: flex;
@@ -41,7 +48,8 @@
   padding-left: 150px;
 }
 
-#summaryInfo {
+#summaryInfo,
+.tutorial-summaryInfo {
   width: auto;
 
   display: flex;

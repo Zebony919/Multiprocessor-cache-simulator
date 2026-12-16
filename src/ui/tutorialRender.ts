@@ -1,10 +1,28 @@
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { Memory } from '../logic/memory.ts';
+import { System } from '../logic/system.ts';
 import { memorySize, program } from '../main.ts';
-import { renderCache, renderInstructionStack, renderMemoryStack } from './renders.ts';
+import { renderCache, renderInstructionStack, renderMemoryStack, renderEventLog, renderMetricsTable, updateMetricsSummary } from './renders.ts';
 
 const tutorialMemory = new Memory();
 const tutorialCache = new SetAssociativeCache(0, tutorialMemory, 4, 2, 2);
+
+function createTutorialEventSystem(): System {
+    const instructions = program
+        .filter((line) => line.valid)
+        .map((line) => line.instruction);
+    const cacheCount = Math.max(1, ...instructions.map((instruction) => instruction.cacheId + 1));
+    const system = new System(cacheCount, new Memory(), 'MSI');
+
+    system.load(instructions);
+    let result = system.step();
+    while (result) {
+        system.addEventList(result.events);
+        result = system.step();
+    }
+
+    return system;
+}
 
 const tutorialIntro = `
     The main goal of this simulation is to make it easier to learn coherence protocols, 
@@ -51,6 +69,20 @@ const stackDescSecondText = `
     home page. The most recent instruction will also be highlighted to make it easier to keep track of where 
     your program is at.
 `;
+
+const eventLogText = `
+    The Event Log will give you a more in-depth look at what each step of your program is doing to 
+    the system. It will describe the cache affected, and what happens to them like whether they change
+    states, read/write values, write-back to main memory, etc. For a better explanation for what each 
+    event log statement means, have a look at the information page for the 'Event Log Statements' drop 
+    down box.
+`
+
+const metricsText = `
+    The metrics table gives you an easy way to compare the four protocols side by side. It keeps 
+    track of cache hits, cache misses, and write-backs as you step through your program and shows 
+    which protocols have the highest value for each metric.
+`
 
 export function renderTutorial(): void {
     const tutorialPage = document.getElementById('tutorial-page');
@@ -131,5 +163,50 @@ export function renderTutorial(): void {
 
     stackContainer.append(stackDesc, memoryStack, instructionStack);
 
-    tutorialPage.append(title, intro, cacheDesc, stackContainer);
+    // Event Log and Metrics Table
+    const eventMetricsContainer = document.createElement('div');
+    eventMetricsContainer.classList.add('tutorial-eventMetrics');
+
+    const eventSection = document.createElement('section');
+    eventSection.classList.add('tutorial-event-section');
+    const eventLogView = document.createElement('div');
+    eventLogView.classList.add('tutorial-event-log');
+    const eventLogContent = document.createElement('div');
+    eventLogContent.classList.add('tutorial-event-content');
+    renderEventLog(eventLogContent, createTutorialEventSystem());
+    const eventLogDesc = document.createElement('p');
+    eventLogDesc.textContent = eventLogText;
+    eventLogView.append(eventLogContent);
+    eventSection.append(eventLogView, eventLogDesc);
+
+    const metricsSection = document.createElement('section');
+    const metricsDesc = document.createElement('p');
+    metricsDesc.classList.add('tutorial-metrics-description');
+    metricsDesc.textContent = metricsText;
+    const metricsTitle = document.createElement('h2');
+    metricsTitle.classList.add('tutorial-metricsTitle');
+    metricsTitle.textContent = 'Metrics';
+    const metricsView = document.createElement('div');
+    metricsView.classList.add('tutorial-metricsTable');
+    const metricsContent = document.createElement('div');
+    metricsContent.classList.add('tutorial-metricsContent');
+
+    renderMetricsTable(metricsContent);
+    metricsView.append(metricsContent);
+
+    const summaryContent = document.createElement('div');
+    summaryContent.classList.add('tutorial-summaryContent');
+    const summaryTitle = document.createElement('h2');
+    summaryTitle.classList.add('tutorial-summaryTitle');
+    summaryTitle.textContent = 'Summary';
+    const summaryInfo = document.createElement('div');
+    summaryInfo.classList.add('tutorial-summaryInfo');
+    updateMetricsSummary(summaryInfo);
+    summaryContent.append(summaryTitle, summaryInfo);
+
+    metricsSection.append(metricsDesc, metricsTitle, metricsView, summaryContent);
+
+    eventMetricsContainer.append(eventSection, metricsSection);
+
+    tutorialPage.append(title, intro, cacheDesc, stackContainer, eventMetricsContainer);
 }
