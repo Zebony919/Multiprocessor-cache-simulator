@@ -440,6 +440,8 @@ export function renderInformation(): void {
         ]
     )
 
+    createTextWithLabel(true, stateContent, '', '(Plan to add a table of the states described here, and their behavior in each protocol to make it easier to visualize and understand)');
+
 
     terminology.append(terminologyTitle, terminologyContent);
     eventStatements.append(eventTitle, eventContent);

@@ -1,19 +1,121 @@
 #tutorial-page {
     display: flex;
     flex-direction: column;
-    align-items: center;
-
     color: white;
+    min-height: 100vh;
+    background-color: rgb(0, 174, 255);
 }
 
 #tutorial-page h1 {
-    font-size: 50px;
-    padding: 40px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 64px;
+    padding: 20px 40px;
+    text-align: center;
 }
 
 .tutorial-intro {
-    @apply w-[80%] md:w-[60%];
-
+    width: 70%;
+    align-self: center;
     font-size: 20px;
+    line-height: 1.4;
     text-align: center;
+}
+
+.cacheDesc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 4%;
+    row-gap: 2vw;
+    width: 70%;
+    margin: 88px auto 32px;
+    font-family: Arial, sans-serif;
+    font-size: clamp(15px, 1.25vw, 17px);
+    line-height: 1.2;
+}
+
+.tutorial-cache {
+    min-width: 0;
+}
+
+.tutorial-cache h1 {
+    padding: 0 !important;
+    margin: 0 0 1vw;
+    font-size: clamp(20px, 1.65vw, 26px) !important;
+    text-align: left !important;
+    line-height: 1.2;
+}
+
+.tutorial-cache table {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 4px;
+    table-layout: fixed;
+}
+
+.tutorial-cache td {
+    height: clamp(34px, 3.2vw, 52px);
+    width: auto;
+    color: black;
+    font-size: clamp(12px, 1.15vw, 15px);
+}
+
+.tutorial-cache td:nth-child(1),
+.tutorial-cache td:nth-child(2),
+.tutorial-cache td:nth-child(3) {
+    width: 19%;
+}
+
+.tutorial-cache td:nth-child(n + 4) {
+    width: 10.75%;
+}
+
+.tutorial-cache tr:first-child td:last-child {
+    width: 43%;
+}
+
+.tutorial-cache button {
+    display: none;
+}
+
+.cache-desc-text,
+.cache-explanation {
+    margin: 0;
+}
+
+.cache-desc-text {
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+
+.cache-desc-text {
+    padding-top: 2px;
+}
+
+.cache-description {
+    min-width: 0;
+}
+
+.cache-state-legend {
+    margin-top: 4px;
+    margin-bottom: 50px;
+    padding-left: 21px;
+}
+
+@media (max-width: 760px) {
+    .tutorial-intro,
+    .cacheDesc {
+        width: 90%;
+    }
+
+    .cacheDesc {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 16px;
+        margin-top: 48px;
+    }
+
+    .tutorial-cache td {
+        height: 34px;
+    }
 }
