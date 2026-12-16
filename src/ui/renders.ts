@@ -2,6 +2,8 @@ import { memorySize, memory, systems, program } from '../main.ts';
 import { numCaches, removeCache, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type Op, type Event, type StepResult } from '../logic/system.ts';
+import { type Memory } from '../logic/memory.ts';
+import { type Line } from '../logic/programEditor.ts';
 import { resetSimulator } from './controls.ts';
 
 let cacheActionsDisabled = false;
@@ -89,142 +91,13 @@ export function render(curStep: StepResult | null): void {
 
     cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
 
-    // Memory Stack render
     const addressDiv = document.getElementById("addresses");
-    addressDiv!.replaceChildren();
-    let modifiedRow: HTMLElement | null = null;
+    if (addressDiv) renderMemoryStack(addressDiv, memory, memorySize, curStep);
 
-    const memoryTable = document.createElement("table");
-    const memoryBody = memoryTable.createTBody();
-
-    const memoryHeader = memoryBody.insertRow();
-    memoryHeader.style.color = "green";
-    memoryHeader.insertCell().textContent = "Address";
-    memoryHeader.insertCell().textContent = "Value";
-
-    for (let i = 0; i < memorySize; i++) {
-        let memoryRow = memoryBody.insertRow();
-
-        if (curStep != null) {
-            if (curStep.op.type == 'W' && i == curStep.op.address) {
-                memoryRow.classList.add('modifiedMemory');
-                modifiedRow = memoryRow;
-            }
-        }
-
-        let hexAddressString: String = hexAddress(i);
-
-        const addressCell = memoryRow.insertCell();
-        addressCell.textContent = `${hexAddressString}`;
-
-        const valueCell = memoryRow.insertCell();
-        valueCell.textContent = `${memory.read(i)}`;
-    }
-
-    addressDiv!.appendChild(memoryTable);
-
-    if (addressDiv && modifiedRow) scrollWithin(addressDiv, modifiedRow);
-
-    // Instruction stack render
     const instructionDiv = document.getElementById("instructions");
-    instructionDiv!.replaceChildren();
-    let currentInstruction: HTMLElement | null = null;
-
-    const instructionTable = document.createElement("table");
-    const instructionBody = instructionTable.createTBody();
-
-    for (let i = 0; i < program.length; i++) {
-        const op = program[i].instruction;
-        const instructionRow = instructionBody.insertRow();
-
-        if ((i + 1) == systems[0].pc) {
-            instructionRow.classList.add('activeInstruction');
-            currentInstruction = instructionRow;
-        }
-
-        const instructionCell = instructionRow.insertCell();
-
-        if (op.type == 'R') {
-            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)}`
-        } else if (op.type == 'W') {
-            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)} | Value: ${op.value}`
-        }
-    }
-
-    instructionDiv!.appendChild(instructionTable);
-    if (currentInstruction) scrollWithin(instructionDiv!, currentInstruction);
-
-    // Event Log render
-    const eventContent = document.getElementById("eventContent");
-    if (eventContent) {
-        eventContent.replaceChildren();
-
-        for (let i = 0; i < systems[0].allEvents.length; i++) {
-            const curEvents = systems[0].allEvents[i];
-
-            const stepHeading = document.createElement('p');
-            stepHeading.textContent = `Step ${i + 1}`;  
-            stepHeading.style.fontWeight = 'bold';
-            stepHeading.style.paddingTop = '20px';
-            stepHeading.style.paddingLeft = '20px';
-
-            eventContent.appendChild(stepHeading);
-
-            for (let j = 0; j < curEvents.length; j++) {
-                const event = curEvents[j];
-                const newLog = document.createElement('p');
-
-                newLog.textContent = describeEvent(event);
-                newLog.style.paddingLeft = '20px';
-
-                eventContent.appendChild(newLog);
-            }
-        }
-    }
-
-    // Metrics table render
-    const metricsContent = document.getElementById("metricsContent");
-    if (metricsContent) {
-        metricsContent.replaceChildren();
-
-        const table = document.createElement("table");
-        const body = table.createTBody();
-
-        const headerRow = body.insertRow();
-        headerRow.style.fontWeight = 'bold';
-        headerRow.insertCell().textContent = 'Protocol';
-        headerRow.insertCell().textContent = "Hits";
-        headerRow.insertCell().textContent = "Misses";
-        headerRow.insertCell().textContent = "Write-backs";
-
-        const MSIRow = body.insertRow();
-        MSIRow.insertCell().textContent = 'MSI';
-        MSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
-        MSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
-        MSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
-
-        const MOSIRow = body.insertRow();
-        MOSIRow.insertCell().textContent = 'MOSI';
-        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
-        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
-        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
-
-        const MESIRow = body.insertRow();
-        MESIRow.insertCell().textContent = 'MESI';
-        MESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
-        MESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
-        MESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
-
-        const MOESIRow = body.insertRow();
-        MOESIRow.insertCell().textContent = 'MOESI';
-        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().hits);
-        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().misses);
-        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().writeBacks);
-
-        metricsContent.appendChild(table);
-    }
-
-    updateMetricsSummary();
+    if (instructionDiv) renderInstructionStack(instructionDiv, program, systems[0].pc);
+    renderEventLog();
+    renderMetricsTable();
 };
 
 export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
@@ -329,3 +202,150 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     return cacheDiv;
 };
 
+export function renderMemoryStack(
+    addressDiv: HTMLElement,
+    memoryData: Pick<Memory, 'read'>,
+    size: number,
+    curStep: StepResult | null,
+): void {
+    addressDiv.replaceChildren();
+    let modifiedRow: HTMLElement | null = null;
+
+    const memoryTable = document.createElement("table");
+    const memoryBody = memoryTable.createTBody();
+
+    const memoryHeader = memoryBody.insertRow();
+    memoryHeader.style.color = "green";
+    memoryHeader.insertCell().textContent = "Address";
+    memoryHeader.insertCell().textContent = "Value";
+
+    for (let i = 0; i < size; i++) {
+        let memoryRow = memoryBody.insertRow();
+
+        if (curStep != null) {
+            if (curStep.op.type == 'W' && i == curStep.op.address) {
+                memoryRow.classList.add('modifiedMemory');
+                modifiedRow = memoryRow;
+            }
+        }
+
+        let hexAddressString: String = hexAddress(i);
+
+        const addressCell = memoryRow.insertCell();
+        addressCell.textContent = `${hexAddressString}`;
+
+        const valueCell = memoryRow.insertCell();
+        valueCell.textContent = `${memoryData.read(i)}`;
+    }
+
+    addressDiv!.appendChild(memoryTable);
+
+    if (addressDiv && modifiedRow) scrollWithin(addressDiv, modifiedRow);
+}
+
+export function renderInstructionStack(
+    instructionDiv: HTMLElement,
+    instructions: Line[],
+    programCounter: number | null,
+): void {
+    instructionDiv.replaceChildren();
+    let currentInstruction: HTMLElement | null = null;
+
+    const instructionTable = document.createElement("table");
+    const instructionBody = instructionTable.createTBody();
+
+    for (let i = 0; i < instructions.length; i++) {
+        const op = instructions[i].instruction;
+        const instructionRow = instructionBody.insertRow();
+
+        if (programCounter !== null && (i + 1) == programCounter) {
+            instructionRow.classList.add('activeInstruction');
+            currentInstruction = instructionRow;
+        }
+
+        const instructionCell = instructionRow.insertCell();
+
+        if (op.type == 'R') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)}`
+        } else if (op.type == 'W') {
+            instructionCell.textContent = `${i + 1}. CacheId: ${op.cacheId} | Type: ${op.type} | Address: ${hexAddress(op.address)} | Value: ${op.value}`
+        }
+    }
+
+    instructionDiv.appendChild(instructionTable);
+    if (currentInstruction) scrollWithin(instructionDiv, currentInstruction);
+}
+
+export function renderEventLog() {
+    const eventContent = document.getElementById("eventContent");
+    if (eventContent) {
+        eventContent.replaceChildren();
+
+        for (let i = 0; i < systems[0].allEvents.length; i++) {
+            const curEvents = systems[0].allEvents[i];
+
+            const stepHeading = document.createElement('p');
+            stepHeading.textContent = `Step ${i + 1}`;  
+            stepHeading.style.fontWeight = 'bold';
+            stepHeading.style.paddingTop = '20px';
+            stepHeading.style.paddingLeft = '20px';
+
+            eventContent.appendChild(stepHeading);
+
+            for (let j = 0; j < curEvents.length; j++) {
+                const event = curEvents[j];
+                const newLog = document.createElement('p');
+
+                newLog.textContent = describeEvent(event);
+                newLog.style.paddingLeft = '20px';
+
+                eventContent.appendChild(newLog);
+            }
+        }
+    }
+}
+
+export function renderMetricsTable() {
+    const metricsContent = document.getElementById("metricsContent");
+    if (metricsContent) {
+        metricsContent.replaceChildren();
+
+        const table = document.createElement("table");
+        const body = table.createTBody();
+
+        const headerRow = body.insertRow();
+        headerRow.style.fontWeight = 'bold';
+        headerRow.insertCell().textContent = 'Protocol';
+        headerRow.insertCell().textContent = "Hits";
+        headerRow.insertCell().textContent = "Misses";
+        headerRow.insertCell().textContent = "Write-backs";
+
+        const MSIRow = body.insertRow();
+        MSIRow.insertCell().textContent = 'MSI';
+        MSIRow.insertCell().textContent = String(systems[1].getMetrics().hits);
+        MSIRow.insertCell().textContent = String(systems[1].getMetrics().misses);
+        MSIRow.insertCell().textContent = String(systems[1].getMetrics().writeBacks);
+
+        const MOSIRow = body.insertRow();
+        MOSIRow.insertCell().textContent = 'MOSI';
+        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().hits);
+        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().misses);
+        MOSIRow.insertCell().textContent = String(systems[2].getMetrics().writeBacks);
+
+        const MESIRow = body.insertRow();
+        MESIRow.insertCell().textContent = 'MESI';
+        MESIRow.insertCell().textContent = String(systems[3].getMetrics().hits);
+        MESIRow.insertCell().textContent = String(systems[3].getMetrics().misses);
+        MESIRow.insertCell().textContent = String(systems[3].getMetrics().writeBacks);
+
+        const MOESIRow = body.insertRow();
+        MOESIRow.insertCell().textContent = 'MOESI';
+        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().hits);
+        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().misses);
+        MOESIRow.insertCell().textContent = String(systems[4].getMetrics().writeBacks);
+
+        metricsContent.appendChild(table);
+    }
+
+    updateMetricsSummary();
+}

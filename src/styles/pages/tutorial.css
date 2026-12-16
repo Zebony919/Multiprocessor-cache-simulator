@@ -119,3 +119,30 @@
         height: 34px;
     }
 }
+
+.tutorial-stacks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 70%;
+  margin: 32px auto;
+}
+
+.tutorial-stack-description {
+  width: 400px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  @apply p-0 md:pr-15;
+  gap: 20px;
+
+  color: white;
+}
+
+.tutorial-stack-panel {
+  max-width: 100%;
+}
