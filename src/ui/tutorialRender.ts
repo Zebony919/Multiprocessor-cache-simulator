@@ -84,6 +84,13 @@ const metricsText = `
     which protocols have the highest value for each metric.
 `
 
+const programGameText = `
+    Now that have a better understanding of each key component of the simulation, let's give you a challenge with 
+    them. Edit the program below so that the cache on the top matches the cache displayed below it. It doesn't 
+    matter at which point in your program the caches match, just that you can get your cache to a specific state. 
+    You can assume every address in main memory is set to 0 before starting.
+`
+
 export function renderTutorial(): void {
     const tutorialPage = document.getElementById('tutorial-page');
     if (!tutorialPage) return;
@@ -205,8 +212,12 @@ export function renderTutorial(): void {
     summaryContent.append(summaryTitle, summaryInfo);
 
     metricsSection.append(metricsDesc, metricsTitle, metricsView, summaryContent);
-
     eventMetricsContainer.append(eventSection, metricsSection);
 
-    tutorialPage.append(title, intro, cacheDesc, stackContainer, eventMetricsContainer);
+    // Tutorial Program game activity
+    const programGameIntro = document.createElement('p');
+    programGameIntro.textContent = programGameText;
+    programGameIntro.classList.add('tutorial-programGameIntro');
+
+    tutorialPage.append(title, intro, cacheDesc, stackContainer, eventMetricsContainer, programGameIntro);
 }
