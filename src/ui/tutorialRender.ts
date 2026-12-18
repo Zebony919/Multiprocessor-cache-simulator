@@ -3,6 +3,7 @@ import { Memory } from '../logic/memory.ts';
 import { System } from '../logic/system.ts';
 import { memorySize, program } from '../main.ts';
 import { renderCache, renderInstructionStack, renderMemoryStack, renderEventLog, renderMetricsTable, updateMetricsSummary } from './renders.ts';
+import { type Line } from '../logic/programEditor.ts';
 
 const tutorialMemory = new Memory();
 const tutorialCache = new SetAssociativeCache(0, tutorialMemory, 4, 2, 2);
@@ -23,6 +24,26 @@ function createTutorialEventSystem(): System {
 
     return system;
 }
+
+// Components for the activity
+const yourMemory = new Memory();
+const targetMemory = new Memory();
+
+const yourCache = new SetAssociativeCache(1, yourMemory, 4, 2, 2);
+const targetCache = new SetAssociativeCache(2, targetMemory, 4, 2, 2);
+
+const yourSystem = new System(0, yourMemory, 'MSI');
+yourSystem.addCache(yourCache);
+
+const targetSystem = new System(0, targetMemory, 'MSI');
+targetSystem.addCache(targetCache);
+
+const yourProgram: Line[] = [
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 20 } },
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0001 } },
+];
+
 
 const tutorialIntro = `
     The main goal of this simulation is to make it easier to learn coherence protocols, 
@@ -224,5 +245,47 @@ export function renderTutorial(): void {
     programGameIntro.textContent = programGameText;
     programGameIntro.classList.add('tutorial-programGameIntro');
 
-    tutorialPage.append(title, intro, cacheSection, stackContainer, eventMetricsContainer, programGameIntro);
+    const activitySection = document.createElement('div');
+    activitySection.classList.add('tutorial-activity');
+
+    const activityCaches = document.createElement('div');
+    activityCaches.classList.add('tutorial-activityCaches')
+
+    const yourCacheView = renderCache(1, yourCache);
+    yourCacheView.classList.add('tutorial-cache');
+    const yourCacheTitle = yourCacheView.querySelector('h1');
+    if (yourCacheTitle) yourCacheTitle.textContent = 'Your Cache';
+    yourCacheView.querySelector('button')?.parentElement?.remove();
+
+    const targetCacheView = renderCache(2, targetCache);
+    targetCacheView.classList.add('tutorial-cache');
+    const targetCacheTitle = targetCacheView.querySelector('h1');
+    if (targetCacheTitle) targetCacheTitle.textContent = 'Target Cache';
+    targetCacheView.querySelector('button')?.parentElement?.remove();
+    activityCaches.append(yourCacheView, targetCacheView);
+
+    const activityInstructionSection = document.createElement('div');
+    activityInstructionSection.classList.add('tutorial-activityInstruction');
+
+    const activityInstructionStack = document.createElement('div');
+    activityInstructionStack.classList.add('tutorial-stack-panel');
+    const activityInstructionTitle = document.createElement('h2');
+    activityInstructionTitle.textContent = 'Program';
+    const activityInstructionContent = document.createElement('div');
+    activityInstructionContent.classList.add('instruction-stack-content');
+    renderInstructionStack(activityInstructionContent, yourProgram, null);
+    activityInstructionStack.append(activityInstructionTitle, activityInstructionContent);
+
+    activityInstructionSection.append(activityInstructionStack);
+    activitySection.append(activityCaches, activityInstructionSection);
+
+    tutorialPage.append(
+        title, 
+        intro, 
+        cacheSection, 
+        stackContainer, 
+        eventMetricsContainer, 
+        programGameIntro, 
+        activitySection
+    );
 }
