@@ -31,7 +31,7 @@ const tutorialIntro = `
     through the main components and features of the simulation and how to use them.
 `;
 
-const cacheText = `
+const cacheExplanation = `
     We'll start with the most important component being the cache itself. It is divided 
     into a table with the columns Set/Way, State, Tag, and Data. The Set/Way column shows 
     which line belongs to which with the amounts of Sets and Ways being modifiable with the 
@@ -42,7 +42,7 @@ const cacheText = `
     with a corresponding color for easier visuals:
 `;
 
-const cacheExplanation = `
+const cacheText = `
     The last two columns being Tag and Data simply hold the tag of the current address being held 
     to differentiate between multiple addresses that are assigned to the same cache line and the 
     data that is currently assigned to that address.
@@ -107,19 +107,24 @@ export function renderTutorial(): void {
     intro.textContent = tutorialIntro;
 
     // Cache Section
-    const cacheDesc = document.createElement('div');
-    cacheDesc.classList.add('cacheDesc');
+    const cacheSection = document.createElement('div');
+    cacheSection.classList.add('cacheSection');
 
-    const cacheDescText = document.createElement('p');
-    cacheDescText.classList.add('cache-desc-text');
-    cacheDescText.textContent = cacheText;
-
+    const cacheSectionLeft = document.createElement('div');
+    cacheSectionLeft.classList.add('cacheSection-left');
     const cacheView = renderCache(0, tutorialCache);
     cacheView.classList.add('tutorial-cache');
     const cacheTitle = cacheView.querySelector('h1');
     if (cacheTitle) cacheTitle.textContent = 'Cache';
     cacheView.querySelector('button')?.parentElement?.remove();
 
+    const cacheDescText = document.createElement('p');
+    cacheDescText.classList.add('cache-desc-text');
+    cacheDescText.textContent = cacheText;
+    cacheSectionLeft.append(cacheView, cacheDescText);
+
+    const cacheSectionRight = document.createElement('div');
+    cacheSectionRight.classList.add('cacheSection-right');
     const cacheExplanationText = document.createElement('p');
     cacheExplanationText.classList.add('cache-explanation');
     cacheExplanationText.textContent = cacheExplanation;
@@ -131,12 +136,9 @@ export function renderTutorial(): void {
         item.textContent = state;
         cacheStateLegend.append(item);
     }
+    cacheSectionRight.append(cacheExplanationText, cacheStateLegend);
 
-    const cacheDescription = document.createElement('div');
-    cacheDescription.classList.add('cache-description');
-    cacheDescription.append(cacheDescText, cacheStateLegend);
-
-    cacheDesc.append(cacheView, cacheDescription, cacheExplanationText);
+    cacheSection.append(cacheSectionLeft, cacheSectionRight);
 
     // Stacks Section
     const stackContainer = document.createElement('div');
@@ -150,6 +152,8 @@ export function renderTutorial(): void {
     stackDescSecond.textContent = stackDescSecondText;
     stackDesc.append(stackDescFirst, stackDescSecond);
 
+    const actualStacks = document.createElement('div');
+    actualStacks.classList.add('actualStacks');
     const memoryStack = document.createElement('section');
     memoryStack.classList.add('tutorial-stack-panel');
     const memoryTitle = document.createElement('h2');
@@ -167,8 +171,9 @@ export function renderTutorial(): void {
     instructionContent.classList.add('instruction-stack-content');
     renderInstructionStack(instructionContent, program, null);
     instructionStack.append(instructionTitle, instructionContent);
+    actualStacks.append(memoryStack, instructionStack);
 
-    stackContainer.append(stackDesc, memoryStack, instructionStack);
+    stackContainer.append(stackDesc, actualStacks);
 
     // Event Log and Metrics Table
     const eventMetricsContainer = document.createElement('div');
@@ -219,5 +224,5 @@ export function renderTutorial(): void {
     programGameIntro.textContent = programGameText;
     programGameIntro.classList.add('tutorial-programGameIntro');
 
-    tutorialPage.append(title, intro, cacheDesc, stackContainer, eventMetricsContainer, programGameIntro);
+    tutorialPage.append(title, intro, cacheSection, stackContainer, eventMetricsContainer, programGameIntro);
 }

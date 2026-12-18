@@ -23,17 +23,31 @@
     text-align: center;
 }
 
-.cacheDesc {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+.cacheSection {
+    display: flex;
+    flex-wrap: wrap;
     column-gap: 4%;
     row-gap: 2vw;
-    width: 70%;
+    width: 80%;
     margin: 88px auto 32px;
     font-family: Arial, sans-serif;
     font-size: clamp(15px, 1.25vw, 17px);
     line-height: 1.2;
+}
+
+.cacheSection-left {
+    width: 50%;
+    min-width: 400px;
+}
+
+.cacheSection-right {
+    width: 40%;
+    min-width: 400px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 40px;
 }
 
 .tutorial-cache {
@@ -127,7 +141,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 20px;
-  width: 70%;
+  width: 80%;
   margin: 32px auto;
 }
 
@@ -143,6 +157,16 @@
   gap: 20px;
 
   color: white;
+}
+
+.actualStacks {
+    max-width: 80%;
+    width: 720px;
+    flex: 0 0 720px;
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 20px;
 }
 
 .tutorial-stack-panel {
