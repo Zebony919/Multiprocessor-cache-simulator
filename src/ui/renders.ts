@@ -1,7 +1,6 @@
-import { memorySize, memory, systems, program } from '../main.ts';
 import { numCaches, removeCache, renderForm } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
-import { type Op, type Event, type StepResult, System } from '../logic/system.ts';
+import { type Event, type StepResult, System } from '../logic/system.ts';
 import { type Memory } from '../logic/memory.ts';
 import { type Line } from '../logic/programEditor.ts';
 import { resetSimulator } from './controls.ts';
@@ -57,7 +56,7 @@ function describeEvent(event: Event): string {
     }`;
 };
 
-export function updateMetricsSummary(summaryContainer?: HTMLElement): void {
+export function updateMetricsSummary(systems: System[], summaryContainer?: HTMLElement): void {
     const protocolMetrics = systems.slice(1).map((system) => ({
         protocol: system.protocolType,
         ...system.getMetrics(),
@@ -95,32 +94,56 @@ export function updateMetricsSummary(summaryContainer?: HTMLElement): void {
     if (mostWriteBacks) mostWriteBacks.textContent = `${summaries[2][0]}: ${summaries[2][1]}`;
 };
 
-export function render(curStep: StepResult | null): void {
+export interface RenderContext {
+    memorySize: number,
+    memory: Memory,
+    systems: System[],
+    program: Line[],
+};
+
+export function render(curStep: StepResult | null, context: RenderContext): void {
     // Render current step of whole application
     // Caches Render
     const cacheDiv = document.getElementById("caches");
     cacheDiv!.replaceChildren();
 
-    for (let i = 0; i < numCaches; i++) {
-        cacheDiv!.appendChild(renderCache(i, systems[0].fetchCache(i)));
+    for (let id = 0; id < numCaches; id++) {
+        const cache = context.systems[0].fetchCache(id);
+        cacheDiv!.appendChild(renderCache(id, cache, {
+            onEdit: (cache) => renderForm('Edit Cache', 'Submit', cache),
+            onRemove: () => {
+                removeCache(id);
+                resetSimulator;
+                render(null, context);
+            },
+        }));
     }
 
     cacheDiv!.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2');
 
     const addressDiv = document.getElementById("addresses");
-    if (addressDiv) renderMemoryStack(addressDiv, memory, memorySize, curStep);
+    if (addressDiv) renderMemoryStack(addressDiv, context.memory, context.memorySize, curStep);
 
     const instructionDiv = document.getElementById("instructions");
-    if (instructionDiv) renderInstructionStack(instructionDiv, program, systems[0].pc);
+    if (instructionDiv) renderInstructionStack(instructionDiv, context.program, context.systems[0].pc);
 
     const eventContent = document.getElementById("eventContent");
-    if (eventContent) renderEventLog(eventContent, systems[0]);
+    if (eventContent) renderEventLog(eventContent, context.systems[0]);
 
     const metricsContent = document.getElementById("metricsContent");
-    if (metricsContent) renderMetricsTable(metricsContent);
+    if (metricsContent) renderMetricsTable(metricsContent, context.systems);
 };
 
-export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement {
+export interface CacheRenderActions {
+    onEdit?: (cache: SetAssociativeCache) => void;
+    onRemove?: (id: number) => void;
+}
+
+export function renderCache(
+    id: number, 
+    cache: SetAssociativeCache, 
+    actions?: CacheRenderActions
+): HTMLElement {
     // Render a single cache
     const cacheDiv = document.createElement("div");
     const cacheHeader = document.createElement("div");
@@ -142,9 +165,7 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     editCacheButton.disabled = cacheActionsDisabled;
     editCacheButton.classList.toggle('disable', cacheActionsDisabled);
 
-    editCacheButton.addEventListener('click', () => {
-        renderForm("Edit Cache", "Submit", cache);
-    })
+    editCacheButton.addEventListener('click', () => actions?.onEdit);
     cacheButtons.appendChild(editCacheButton);
 
     const removeCacheButton = document.createElement("button");
@@ -153,12 +174,7 @@ export function renderCache(id: number, cache: SetAssociativeCache): HTMLElement
     removeCacheButton.disabled = cacheActionsDisabled;
     removeCacheButton.classList.toggle('disable', cacheActionsDisabled);
 
-    removeCacheButton.addEventListener('click', () => {
-        removeCache(id);
-
-        resetSimulator();
-        render(null);
-    })
+    removeCacheButton.addEventListener('click', () => actions?.onRemove)
     cacheButtons.appendChild(removeCacheButton);
 
     cacheHeader.appendChild(cacheButtons);
@@ -326,7 +342,8 @@ export function renderEventLog(
 }
 
 export function renderMetricsTable(
-    addressDiv: HTMLElement
+    addressDiv: HTMLElement,
+    systems: System[],
 ) {
     addressDiv.replaceChildren();
 
@@ -365,5 +382,5 @@ export function renderMetricsTable(
     MOESIRow.insertCell().textContent = String(systems[4].getMetrics().writeBacks);
 
     addressDiv.appendChild(table);
-    updateMetricsSummary();
+    updateMetricsSummary(systems);
 }

@@ -1,120 +1,126 @@
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { Memory } from '../logic/memory.ts';
 import { System } from '../logic/system.ts';
-import { memorySize, program } from '../main.ts';
-import { renderCache, renderInstructionStack, renderMemoryStack, renderEventLog, renderMetricsTable, updateMetricsSummary } from './renders.ts';
 import { ProgramEditor } from './programEditor.ts';
 import { type Line } from '../logic/programEditor.ts';
 import { parseProgram } from '../logic/programEditor.ts';
 import { SimulatorController } from './simulatorController.ts';
+import { type RenderContext, 
+         renderCache, 
+         renderInstructionStack, 
+         renderMemoryStack, 
+         renderEventLog, 
+         renderMetricsTable, 
+         updateMetricsSummary 
+} from './renders.ts';
 
-const tutorialMemory = new Memory();
-const tutorialCache = new SetAssociativeCache(0, tutorialMemory, 4, 2, 2);
+export function renderTutorial(context: RenderContext): void {
+    const tutorialMemory = new Memory();
+    const tutorialCache = new SetAssociativeCache(0, tutorialMemory, 4, 2, 2);
 
-function createTutorialEventSystem(): System {
-    const instructions = program
-        .filter((line) => line.valid)
-        .map((line) => line.instruction);
-    const cacheCount = Math.max(1, ...instructions.map((instruction) => instruction.cacheId + 1));
-    const system = new System(cacheCount, new Memory(), 'MSI');
+    function createTutorialEventSystem(context: RenderContext): System {
+        const instructions = context.program
+            .filter((line) => line.valid)
+            .map((line) => line.instruction);
+        const cacheCount = Math.max(1, ...instructions.map((instruction) => instruction.cacheId + 1));
+        const system = new System(cacheCount, new Memory(), 'MSI');
 
-    system.load(instructions);
-    let result = system.step();
-    while (result) {
-        system.addEventList(result.events);
-        result = system.step();
+        system.load(instructions);
+        let result = system.step();
+        while (result) {
+            system.addEventList(result.events);
+            result = system.step();
+        }
+
+        return system;
     }
 
-    return system;
-}
+    // Components for the activity
+    const yourMemory = new Memory();
+    const yourCache = new SetAssociativeCache(1, yourMemory, 4, 2, 2);
+    const yourSystem = new System(0, yourMemory, 'MSI');
+    yourSystem.addCache(yourCache);
 
-// Components for the activity
-const yourMemory = new Memory();
-const yourCache = new SetAssociativeCache(1, yourMemory, 4, 2, 2);
-const yourSystem = new System(0, yourMemory, 'MSI');
-yourSystem.addCache(yourCache);
+    let yourProgram: Line[] = [
+        { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
+        { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 20 } },
+        { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0001 } },
+    ];
 
-let yourProgram: Line[] = [
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 20 } },
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0001 } },
-];
+    const targetMemory = new Memory();
+    const targetCache = new SetAssociativeCache(2, targetMemory, 4, 2, 2);
+    targetCache.sets[0][0].state = 'S';
+    targetCache.sets[0][1].state = 'S';
+    const targetSystem = new System(0, targetMemory, 'MSI');
+    targetSystem.addCache(targetCache);
 
-const targetMemory = new Memory();
-const targetCache = new SetAssociativeCache(2, targetMemory, 4, 2, 2);
-targetCache.sets[0][0].state = 'S';
-targetCache.sets[0][1].state = 'S';
-const targetSystem = new System(0, targetMemory, 'MSI');
-targetSystem.addCache(targetCache);
+    const tutorialIntro = `
+        The main goal of this simulation is to make it easier to learn coherence protocols, 
+        more specifically MSI/MESI/MOSI/MOESI, and how caches talk to each other in real time 
+        based on some program containing local reads and writes. This page will take you 
+        through the main components and features of the simulation and how to use them.
+    `;
 
-const tutorialIntro = `
-    The main goal of this simulation is to make it easier to learn coherence protocols, 
-    more specifically MSI/MESI/MOSI/MOESI, and how caches talk to each other in real time 
-    based on some program containing local reads and writes. This page will take you 
-    through the main components and features of the simulation and how to use them.
-`;
+    const cacheExplanation = `
+        We'll start with the most important component being the cache itself. It is divided 
+        into a table with the columns Set/Way, State, Tag, and Data. The Set/Way column shows 
+        which line belongs to which with the amounts of Sets and Ways being modifiable with the 
+        edit button which can be seen in the home page. This makes it easy to create the 
+        different types of cache's like a direct-mapped cache (One Set, N Ways), fully-associative  
+        cache (N Sets, 1 Way), or a set-associative cache (N Sets, M Ways). The State column shows 
+        what state any individual line is in at any current step and the entire row is highlighted 
+        with a corresponding color for easier visuals:
+    `;
 
-const cacheExplanation = `
-    We'll start with the most important component being the cache itself. It is divided 
-    into a table with the columns Set/Way, State, Tag, and Data. The Set/Way column shows 
-    which line belongs to which with the amounts of Sets and Ways being modifiable with the 
-    edit button which can be seen in the home page. This makes it easy to create the 
-    different types of cache's like a direct-mapped cache (One Set, N Ways), fully-associative  
-    cache (N Sets, 1 Way), or a set-associative cache (N Sets, M Ways). The State column shows 
-    what state any individual line is in at any current step and the entire row is highlighted 
-    with a corresponding color for easier visuals:
-`;
+    const cacheText = `
+        The last two columns being Tag and Data simply hold the tag of the current address being held 
+        to differentiate between multiple addresses that are assigned to the same cache line and the 
+        data that is currently assigned to that address.
+    `;
 
-const cacheText = `
-    The last two columns being Tag and Data simply hold the tag of the current address being held 
-    to differentiate between multiple addresses that are assigned to the same cache line and the 
-    data that is currently assigned to that address.
-`;
+    const cacheStates = [
+        '- Modified = Red',
+        '- Shared = Yellow',
+        '- Invalid = White',
+        '- Exclusive = Green',
+        '- Owned = Orange',
+    ];
 
-const cacheStates = [
-    '- Modified = Red',
-    '- Shared = Yellow',
-    '- Invalid = White',
-    '- Exclusive = Green',
-    '- Owned = Orange',
-];
+    const stackDescFirstText = `
+        Next are the stacks which includes the Memory Stack and the Program stack. The Memory Stack shows 
+        your current main memory with addresses spanning from 0x0000 to 0x001F. This  will give you a look 
+        at how the memory changes as you write to caches and when write backs occur depending on which protocol 
+        you are on.
+    `;
 
-const stackDescFirstText = `
-    Next are the stacks which includes the Memory Stack and the Program stack. The Memory Stack shows 
-    your current main memory with addresses spanning from 0x0000 to 0x001F. This  will give you a look 
-    at how the memory changes as you write to caches and when write backs occur depending on which protocol 
-    you are on.
-`;
+    const stackDescSecondText = `
+        The Program Stack is simply a display of your current program loaded in the system. This can customized 
+        easily with the implemented editor which can be accessed by pressing the customize button below it on the 
+        home page. The most recent instruction will also be highlighted to make it easier to keep track of where 
+        your program is at.
+    `;
 
-const stackDescSecondText = `
-    The Program Stack is simply a display of your current program loaded in the system. This can customized 
-    easily with the implemented editor which can be accessed by pressing the customize button below it on the 
-    home page. The most recent instruction will also be highlighted to make it easier to keep track of where 
-    your program is at.
-`;
+    const eventLogText = `
+        The Event Log will give you a more in-depth look at what each step of your program is doing to 
+        the system. It will describe the cache affected, and what happens to them like whether they change
+        states, read/write values, write-back to main memory, etc. For a better explanation for what each 
+        event log statement means, have a look at the information page for the 'Event Log Statements' drop 
+        down box.
+    `
 
-const eventLogText = `
-    The Event Log will give you a more in-depth look at what each step of your program is doing to 
-    the system. It will describe the cache affected, and what happens to them like whether they change
-    states, read/write values, write-back to main memory, etc. For a better explanation for what each 
-    event log statement means, have a look at the information page for the 'Event Log Statements' drop 
-    down box.
-`
+    const metricsText = `
+        The metrics table gives you an easy way to compare the four protocols side by side. It keeps 
+        track of cache hits, cache misses, and write-backs as you step through your program and shows 
+        which protocols have the highest value for each metric.
+    `
 
-const metricsText = `
-    The metrics table gives you an easy way to compare the four protocols side by side. It keeps 
-    track of cache hits, cache misses, and write-backs as you step through your program and shows 
-    which protocols have the highest value for each metric.
-`
+    const programGameText = `
+        Now that have a better understanding of each key component of the simulation, let's give you a challenge with 
+        them. Edit the program below so that the cache on the top matches the cache displayed below it. It doesn't 
+        matter at which point in your program the caches match, just that you can get your cache to a specific state. 
+        You can assume every address in main memory is set to 0 before starting.
+    `
 
-const programGameText = `
-    Now that have a better understanding of each key component of the simulation, let's give you a challenge with 
-    them. Edit the program below so that the cache on the top matches the cache displayed below it. It doesn't 
-    matter at which point in your program the caches match, just that you can get your cache to a specific state. 
-    You can assume every address in main memory is set to 0 before starting.
-`
-
-export function renderTutorial(): void {
     const tutorialPage = document.getElementById('tutorial-page');
     if (!tutorialPage) return;
 
@@ -183,7 +189,7 @@ export function renderTutorial(): void {
     memoryTitle.textContent = 'Memory Stack';
     const memoryContent = document.createElement('div');
     memoryContent.classList.add('memory-stack-content');
-    renderMemoryStack(memoryContent, tutorialMemory, memorySize, null);
+    renderMemoryStack(memoryContent, tutorialMemory, context.memorySize, null);
     memoryStack.append(memoryTitle, memoryContent);
 
     const instructionStack = document.createElement('section');
@@ -192,7 +198,7 @@ export function renderTutorial(): void {
     instructionTitle.textContent = 'Program';
     const instructionContent = document.createElement('div');
     instructionContent.classList.add('instruction-stack-content');
-    renderInstructionStack(instructionContent, program, null);
+    renderInstructionStack(instructionContent, context.program, null);
     instructionStack.append(instructionTitle, instructionContent);
     actualStacks.append(memoryStack, instructionStack);
 
@@ -208,7 +214,7 @@ export function renderTutorial(): void {
     eventLogView.classList.add('tutorial-event-log');
     const eventLogContent = document.createElement('div');
     eventLogContent.classList.add('tutorial-event-content');
-    renderEventLog(eventLogContent, createTutorialEventSystem());
+    renderEventLog(eventLogContent, createTutorialEventSystem(context));
     const eventLogDesc = document.createElement('p');
     eventLogDesc.textContent = eventLogText;
     eventLogView.append(eventLogContent);
@@ -226,7 +232,7 @@ export function renderTutorial(): void {
     const metricsContent = document.createElement('div');
     metricsContent.classList.add('tutorial-metricsContent');
 
-    renderMetricsTable(metricsContent);
+    renderMetricsTable(metricsContent, context.systems);
     metricsView.append(metricsContent);
 
     const summaryContent = document.createElement('div');
@@ -236,7 +242,7 @@ export function renderTutorial(): void {
     summaryTitle.textContent = 'Summary';
     const summaryInfo = document.createElement('div');
     summaryInfo.classList.add('tutorial-summaryInfo');
-    updateMetricsSummary(summaryInfo);
+    updateMetricsSummary(context.systems, summaryInfo);
     summaryContent.append(summaryTitle, summaryInfo);
 
     metricsSection.append(metricsDesc, metricsTitle, metricsView, summaryContent);

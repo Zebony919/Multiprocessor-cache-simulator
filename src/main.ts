@@ -5,13 +5,12 @@ import { type ProtocolType } from './logic/protocols.ts';
 import { render } from './ui/renders.ts';
 import { numCaches } from './ui/formBuilder.ts';
 import type { Line } from './logic/programEditor.ts'
-import { enableButtons} from './ui/controls.ts';
-import { renderInformation} from './ui/informationRender.ts';
+import { enableButtons, initializeControls } from './ui/controls.ts';
 import { renderTutorial } from './ui/tutorialRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
-
+export let defaultNumCaches = 4;
 export let program: Line[] = [
     { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
     { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 10 } },
@@ -47,7 +46,20 @@ const MOSISystem = new System(numCaches, MOSImemory, 'MOSI');
 const MESISystem = new System(numCaches, MESImemory, 'MESI');
 const MOESISystem = new System(numCaches, MOESImemory, 'MOESI');
 
-function nullRender() { return null };
+export const systems: System[] = [
+    system,
+    MSISystem,
+    MOSISystem,
+    MESISystem,
+    MOESISystem,
+];
+
+const renderContext = {
+    memorySize,
+    memory,
+    systems,
+    program,
+};
 
 const pages = {
     home: document.getElementById('main-container'),
@@ -58,19 +70,19 @@ const pages = {
 
 type Page = keyof typeof pages;
 
+initializeControls({
+    context: renderContext,
+    showPage,
+    updateProgram,
+});
+
+function nullRender() { return null };
+
 export function showPage(activePage: Page): void {
     for (const [name, element] of Object.entries(pages)) {
         element!.hidden = name !== activePage;
     }
 }
-
-export const systems: System[] = [
-    system,
-    MSISystem,
-    MOSISystem,
-    MESISystem,
-    MOESISystem,
-];
 
 export function updateProgram(newProgram: Line[]): void {
     program = [];
@@ -82,7 +94,7 @@ export function updateProgram(newProgram: Line[]): void {
     enableButtons();
 }
 
-// Hardcoded for now before implementing some user inputted version
+// Default Values for system
 systems.forEach((system) => {
     system.writeToMemory(0x0000, 12);
     system.writeToMemory(0x0001, 24);
@@ -97,8 +109,11 @@ systems.forEach((system) => {
     system.load(program.map((line) => line.instruction));
 });
 
-render(null);
+render(
+    null,
+    renderContext,
+);
 
 // Remove this to have home page as default again
 showPage('tutorial');
-renderTutorial();
+renderTutorial(renderContext);

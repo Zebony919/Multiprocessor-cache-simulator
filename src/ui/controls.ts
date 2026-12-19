@@ -1,16 +1,26 @@
-import { memory, systems, program, showPage, updateProgram } from '../main.ts';
-import { render, setCacheActionsDisabled } from './renders.ts';
+import { type RenderContext, render, setCacheActionsDisabled } from './renders.ts';
 import { ProgramEditor } from './programEditor.ts';
-import { parseProgram } from '../logic/programEditor.ts';
+import { type Line, parseProgram } from '../logic/programEditor.ts';
 import { renderInformation } from './informationRender.ts';
 import { renderTutorial } from './tutorialRender.ts';
 import { renderGames } from './gamesRender.ts';
 
-export function resetSimulator() {
-    memory.clearMemory();
+export interface ControlsDependencies {
+    context: RenderContext;
+    showPage: (page: 'home' | 'information' | 'tutorial' | 'games') => void;
+    updateProgram: (program: Line[]) => void;
+}
+
+let dependencies: ControlsDependencies;
+export function initializeControls(inputDependencies: ControlsDependencies): void {
+    dependencies = inputDependencies;
+}
+
+export function resetSimulator(context: RenderContext) {
+    context.memory.clearMemory();
 
     // Hardcoded for now 
-    systems.forEach((system) => {
+    context.systems.forEach((system) => {
         system.writeToMemory(0x0000, 12);
         system.writeToMemory(0x0001, 24);
         system.writeToMemory(0x0002, 17);
@@ -21,10 +31,10 @@ export function resetSimulator() {
 
         system.clearEventList();
         system.clearCaches();
-        system.load(program.map((line) => line.instruction));
+        system.load(context.program.map((line) => line.instruction));
     });
 
-    render(null);
+    render(null, context);
 }
 
 export function enableButtons(): void {
@@ -101,61 +111,61 @@ function disableButtons(): void {
 
 const homeNavButton = document.getElementById("home-render");
 homeNavButton!.addEventListener('click', () => {
-    showPage('home');
-    render(null);
+    dependencies.showPage('home');
+    render(null, dependencies.context);
 })
 
 const informationNavButton = document.getElementById("information-render");
 informationNavButton!.addEventListener('click', () => {
-    showPage('information');
+    dependencies.showPage('information');
     renderInformation();
 })
 
 const tutorialNavButton = document.getElementById("tutorial-render");
 tutorialNavButton!.addEventListener('click', () => {
-    showPage('tutorial');
-    renderTutorial();
+    dependencies.showPage('tutorial');
+    renderTutorial(dependencies.context);
 })
 
 const gamesNavButton = document.getElementById("games-render");
 gamesNavButton!.addEventListener('click', () => {
-    showPage('games');
+    dependencies.showPage('games');
     renderGames();
 })
 
 const stepButton = document.getElementById("step");
 stepButton!.addEventListener('click', () => {
     // Move Cache through one step in the program
-    systems.forEach((system) => {
+    dependencies.context.systems.forEach((system) => {
         const curStep = system.step();
 
         if (curStep != null) {
             system.addEventList(curStep.events);
-            render(curStep);
+            render(curStep, dependencies.context);
         }
     });
 });
 
 const resetButton = document.getElementById("reset");
 resetButton!.addEventListener('click', () => {
-    resetSimulator();
+    resetSimulator(dependencies.context);
 });
 
 const previousButton = document.getElementById("previous");
 previousButton!.addEventListener('click', () => {
     // move back one step in the program by resetting and running n - 1 steps
-    const stepsToReplay = Math.max(0, systems[0].pc - 1);
+    const stepsToReplay = Math.max(0, dependencies.context.systems[0].pc - 1);
 
-    resetSimulator();
+    resetSimulator(dependencies.context);
 
     for (let i = 0; i < stepsToReplay; i++) {
-        systems.forEach((system) => {
+        dependencies.context.systems.forEach((system) => {
             const curStep = system.step();
             if (curStep) system.addEventList(curStep.events);
         });
     }
 
-    render(null);
+    render(null, dependencies.context);
 })
 
 const msiButton = document.getElementById("msiActive");
@@ -165,8 +175,8 @@ msiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosi';
     moesiButton!.id = 'moesi';
 
-    systems[0].changeProtocol('MSI');
-    resetSimulator();
+    dependencies.context.systems[0].changeProtocol('MSI');
+    resetSimulator(dependencies.context);
 });
 
 const mesiButton = document.getElementById("mesi");
@@ -176,8 +186,8 @@ mesiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosi';
     moesiButton!.id = 'moesi';
 
-    systems[0].changeProtocol('MESI');
-    resetSimulator();
+    dependencies.context.systems[0].changeProtocol('MESI');
+    resetSimulator(dependencies.context);
 });
 
 const mosiButton = document.getElementById("mosi");
@@ -187,8 +197,8 @@ mosiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosiActive';
     moesiButton!.id = 'moesi';
 
-    systems[0].changeProtocol('MOSI');
-    resetSimulator();
+    dependencies.context.systems[0].changeProtocol('MOSI');
+    resetSimulator(dependencies.context);
 });
 
 const moesiButton = document.getElementById("moesi");
@@ -198,8 +208,8 @@ moesiButton!.addEventListener('click', () => {
     mosiButton!.id = 'mosi';
     moesiButton!.id = 'moesiActive';
 
-    systems[0].changeProtocol('MOESI');
-    resetSimulator();
+    dependencies.context.systems[0].changeProtocol('MOESI');
+    resetSimulator(dependencies.context);
 });
 
 const programStack = document.getElementById("instructions");
@@ -211,7 +221,7 @@ customizeProgram!.addEventListener('click', () => {
     disableButtons();
 
     if (!isEditingProgram) {
-        programEditor?.open(program);
+        programEditor?.open(dependencies.context.program);
         customizeProgram!.textContent = "Confirm";
         customizeProgram!.classList.remove('customizeProgram-button');
         customizeProgram!.classList.add('confirm');
@@ -226,10 +236,10 @@ customizeProgram!.addEventListener('click', () => {
         return;
     }
 
-    updateProgram(result.program);
+    dependencies.updateProgram(result.program);
     isEditingProgram = false;
     customizeProgram!.textContent = "Customize Program";
     customizeProgram!.classList.remove('confirm');
     customizeProgram!.classList.add('customizeProgram-button');
-    resetSimulator();
+    resetSimulator(dependencies.context);
 })
