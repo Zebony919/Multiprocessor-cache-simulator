@@ -61,6 +61,12 @@
 
 .invalid-line {
   margin: 10px;
+  font-size: 15px;
+}
+
+.invalid-line-title {
+  margin: 10px;
+  font-size: 25px;
 }
 
 .invalid-line-errors {

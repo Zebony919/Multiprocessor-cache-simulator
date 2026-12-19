@@ -316,3 +316,54 @@
 
     align-items: center;
 }
+
+.tutorial-activityCustomize {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 18px 0 14px;
+}
+
+.tutorial-activityControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.tutorial-activityControls button {
+    padding: 8px 12px;
+    min-width: 86px;
+
+    color: black;
+    background-color: white;
+
+    border-radius: 5px;
+}
+
+.tutorial-activityControls button:hover {
+    background-color: rgb(163, 163, 163);
+    cursor: pointer;
+}
+
+.tutorial-activityStatus {
+    margin: 16px 0 8px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.tutorial-activityGamesSentence {
+    margin: 0;
+    max-width: 480px;
+    text-align: center;
+    line-height: 1.25;
+}
+
+.tutorial-programEditor {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 220px;
+    resize: vertical;
+    font-family: monospace;
+}

@@ -12,6 +12,29 @@ import { renderTutorial } from './ui/tutorialRender.ts';
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
 
+export let program: Line[] = [
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 10 } },
+    { valid: true, instruction: { cacheId: 1, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 1, type: 'W', address: 0x0000, value: 25 } },
+    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0004 } },
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0004 } },
+    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x0004, value: 99 } },
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x0000, value: 77 } },
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 15 } },
+    { valid: true, instruction: { cacheId: 1, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 1, type: 'W', address: 0x0000, value: 20 } },
+    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0004 } },
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0004 } },
+    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x0004, value: 90 } },
+    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
+    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x001F, value: 70 } },
+];
+
 export const memory = new Memory();
 export const MSImemory = new Memory();
 export const MOSImemory = new Memory();
@@ -23,6 +46,8 @@ const MSISystem = new System(numCaches, MSImemory, 'MSI');
 const MOSISystem = new System(numCaches, MOSImemory, 'MOSI');
 const MESISystem = new System(numCaches, MESImemory, 'MESI');
 const MOESISystem = new System(numCaches, MOESImemory, 'MOESI');
+
+function nullRender() { return null };
 
 const pages = {
     home: document.getElementById('main-container'),
@@ -67,29 +92,6 @@ systems.forEach((system) => {
     system.writeToMemory(0x0004, 14);
     system.writeToMemory(0x0008, 20);
 });
-
-export let program: Line[] = [
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 10 } },
-    { valid: true, instruction: { cacheId: 1, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 1, type: 'W', address: 0x0000, value: 25 } },
-    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0004 } },
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0004 } },
-    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x0004, value: 99 } },
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x0000, value: 77 } },
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 15 } },
-    { valid: true, instruction: { cacheId: 1, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 1, type: 'W', address: 0x0000, value: 20 } },
-    { valid: true, instruction: { cacheId: 2, type: 'R', address: 0x0004 } },
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0004 } },
-    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x0004, value: 90 } },
-    { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
-    { valid: true, instruction: { cacheId: 2, type: 'W', address: 0x001F, value: 70 } },
-];
 
 systems.forEach((system) => {
     system.load(program.map((line) => line.instruction));

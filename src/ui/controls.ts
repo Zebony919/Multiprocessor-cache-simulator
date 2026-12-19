@@ -1,6 +1,7 @@
 import { memory, systems, program, showPage, updateProgram } from '../main.ts';
-import { hexAddress, render, setCacheActionsDisabled } from './renders.ts';
-import { type Line, type errorLine, parseProgram } from '../logic/programEditor.ts';
+import { render, setCacheActionsDisabled } from './renders.ts';
+import { ProgramEditor } from './programEditor.ts';
+import { parseProgram } from '../logic/programEditor.ts';
 import { renderInformation } from './informationRender.ts';
 import { renderTutorial } from './tutorialRender.ts';
 import { renderGames } from './gamesRender.ts';
@@ -204,38 +205,13 @@ moesiButton!.addEventListener('click', () => {
 const programStack = document.getElementById("instructions");
 const customizeProgram = document.getElementById("customizeProgram-button");
 let isEditingProgram = false;
-
-const editor = document.createElement('textarea');
-editor.classList.add('editor');
-editor.spellcheck = false;
-editor.wrap = 'off';
-
-const editorContainer = document.createElement('div');
-editorContainer.classList.add('editor-container');
-
-const lineNumberGutter = document.createElement('div');
-lineNumberGutter.classList.add('line-number-gutter');
-lineNumberGutter.setAttribute('aria-hidden', 'true');
-
-function updateLineNumberGutter(): void {
-    const lineCount = Math.max(1, editor.value.split(/\r?\n/).length);
-    lineNumberGutter.replaceChildren(...Array.from({ length: lineCount }, (_, index) => {
-        const lineNumber = document.createElement('div');
-        lineNumber.textContent = String(index + 1);
-        return lineNumber;
-    }));
-    editor.style.height = 'auto';
-    editor.style.height = `${Math.max(editor.scrollHeight, 30)}px`;
-}
-
-editor.addEventListener('input', updateLineNumberGutter);
-editorContainer.append(lineNumberGutter, editor);
+const programEditor = programStack ? new ProgramEditor(programStack) : null;
 
 customizeProgram!.addEventListener('click', () => {
     disableButtons();
 
     if (!isEditingProgram) {
-        showProgramEditor(program);
+        programEditor?.open(program);
         customizeProgram!.textContent = "Confirm";
         customizeProgram!.classList.remove('customizeProgram-button');
         customizeProgram!.classList.add('confirm');
@@ -243,10 +219,10 @@ customizeProgram!.addEventListener('click', () => {
         return;
     }
 
-    const result = parseProgram(editor.value);
+    const result = parseProgram(programEditor?.editor.value ?? '');
 
     if (!result.ok) {
-        showProgramError(result.error, result.program);
+        programEditor?.showErrors(result.error, result.program);
         return;
     }
 
@@ -257,84 +233,3 @@ customizeProgram!.addEventListener('click', () => {
     customizeProgram!.classList.add('customizeProgram-button');
     resetSimulator();
 })
-
-function showProgramEditor(program: Line[]): void {
-    programStack!.replaceChildren();
-    const instructionLines: string[] = [];
-
-    const editorHeader = document.createElement('div');
-    editorHeader.classList.add('editor-header');
-
-    const editorTitle = document.createElement('h2');
-    editorTitle.textContent = 'Add, Remove, or Edit any instruction in the form of either:';
-    editorTitle.classList.add('editor-title');
-
-    const editorFormat = document.createElement('div');
-    
-    const readFormat = document.createElement('h2');
-    readFormat.textContent = 'R <cacheId> <address>';
-
-    const writeFormat = document.createElement('h2');
-    writeFormat.textContent = 'W <cacheId> <address> <value>';
-
-    editorFormat.classList.add('editor-format');
-    editorFormat.appendChild(readFormat);
-    editorFormat.appendChild(writeFormat);
-
-    for (const line of program) {
-        const op = line.instruction;
-        if (op.type == 'R') {
-            instructionLines.push(`${op.type} ${op.cacheId} ${hexAddress(op.address)}`);
-        } else {
-            instructionLines.push(`${op.type} ${op.cacheId} ${hexAddress(op.address)} ${op.value}`);
-        }
-    }
-    editor.value = instructionLines.join('\n');
-
-    editorHeader.appendChild(editorTitle);
-    editorHeader.appendChild(editorFormat);
-    programStack!.append(editorHeader, editorContainer);
-    updateLineNumberGutter();
-
-    const errorInformation = document.createElement('div');
-    errorInformation.id = 'errorInformation';
-    programStack!.appendChild(errorInformation);
-}
-
-function showProgramError(errors: errorLine[], program: Line[]): void {
-    const errorInformation = programStack!.querySelector<HTMLDivElement>('#errorInformation');
-    if (!errorInformation) return;
-    errorInformation.replaceChildren();
-    errorInformation.style.marginTop = '20px';
-    errorInformation.style.color = 'red';
-
-    const errorTitle = document.createElement('h1');
-    errorTitle.textContent = 'Invalid Lines:';
-    errorTitle.style.margin = '10px';
-    errorInformation.appendChild(errorTitle);
-
-    const invalidLineNumbers = program.flatMap((line, index) =>
-        line.valid ? [] : [line.lineNumber ?? index + 1]
-    );
-
-    for (let i = 0; i < invalidLineNumbers.length; i++) {
-        const invalidLine = document.createElement('div');
-        invalidLine.classList.add('invalid-line');
-
-        const lineIndex = document.createElement('p');
-        lineIndex.textContent = `Line ${invalidLineNumbers[i]}`;
-
-        const lineErrors = document.createElement('div');
-        lineErrors.classList.add('invalid-line-errors');
-
-        for (let j = 0; j < errors[i].errors.length; j++) {
-            const error = document.createElement('p');
-            error.textContent = `${j + 1}. ${errors[i].errors[j]}`;
-            lineErrors.appendChild(error);
-        }
-
-        invalidLine.appendChild(lineIndex);
-        invalidLine.appendChild(lineErrors);
-        errorInformation.appendChild(invalidLine);
-    }
-}

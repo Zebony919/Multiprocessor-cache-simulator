@@ -3,7 +3,10 @@ import { Memory } from '../logic/memory.ts';
 import { System } from '../logic/system.ts';
 import { memorySize, program } from '../main.ts';
 import { renderCache, renderInstructionStack, renderMemoryStack, renderEventLog, renderMetricsTable, updateMetricsSummary } from './renders.ts';
+import { ProgramEditor } from './programEditor.ts';
 import { type Line } from '../logic/programEditor.ts';
+import { parseProgram } from '../logic/programEditor.ts';
+import { SimulatorController } from './simulatorController.ts';
 
 const tutorialMemory = new Memory();
 const tutorialCache = new SetAssociativeCache(0, tutorialMemory, 4, 2, 2);
@@ -27,23 +30,22 @@ function createTutorialEventSystem(): System {
 
 // Components for the activity
 const yourMemory = new Memory();
-const targetMemory = new Memory();
-
 const yourCache = new SetAssociativeCache(1, yourMemory, 4, 2, 2);
-const targetCache = new SetAssociativeCache(2, targetMemory, 4, 2, 2);
-
 const yourSystem = new System(0, yourMemory, 'MSI');
 yourSystem.addCache(yourCache);
 
-const targetSystem = new System(0, targetMemory, 'MSI');
-targetSystem.addCache(targetCache);
-
-const yourProgram: Line[] = [
+let yourProgram: Line[] = [
     { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
     { valid: true, instruction: { cacheId: 0, type: 'W', address: 0x0000, value: 20 } },
     { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0001 } },
 ];
 
+const targetMemory = new Memory();
+const targetCache = new SetAssociativeCache(2, targetMemory, 4, 2, 2);
+targetCache.sets[0][0].state = 'S';
+targetCache.sets[0][1].state = 'S';
+const targetSystem = new System(0, targetMemory, 'MSI');
+targetSystem.addCache(targetCache);
 
 const tutorialIntro = `
     The main goal of this simulation is to make it easier to learn coherence protocols, 
@@ -251,18 +253,25 @@ export function renderTutorial(): void {
     const activityCaches = document.createElement('div');
     activityCaches.classList.add('tutorial-activityCaches')
 
-    const yourCacheView = renderCache(1, yourCache);
-    yourCacheView.classList.add('tutorial-cache');
-    const yourCacheTitle = yourCacheView.querySelector('h1');
-    if (yourCacheTitle) yourCacheTitle.textContent = 'Your Cache';
-    yourCacheView.querySelector('button')?.parentElement?.remove();
+    const yourCacheHost = document.createElement('div');
+    const targetCacheHost = document.createElement('div');
 
-    const targetCacheView = renderCache(2, targetCache);
-    targetCacheView.classList.add('tutorial-cache');
-    const targetCacheTitle = targetCacheView.querySelector('h1');
-    if (targetCacheTitle) targetCacheTitle.textContent = 'Target Cache';
-    targetCacheView.querySelector('button')?.parentElement?.remove();
-    activityCaches.append(yourCacheView, targetCacheView);
+    const createCacheView = (title: string, cache: SetAssociativeCache): HTMLElement => {
+        const cacheView = renderCache(cache.cacheId, cache);
+        cacheView.classList.add('tutorial-cache');
+        const cacheTitle = cacheView.querySelector('h1');
+        if (cacheTitle) cacheTitle.textContent = title;
+        cacheView.querySelector('button')?.parentElement?.remove();
+        return cacheView;
+    };
+
+    const renderYourCache = (): void => {
+        yourCacheHost.replaceChildren(createCacheView('Your Cache', yourCache));
+    };
+
+    targetCacheHost.append(createCacheView('Target Cache', targetCache));
+    renderYourCache();
+    activityCaches.append(yourCacheHost, targetCacheHost);
 
     const activityInstructionSection = document.createElement('div');
     activityInstructionSection.classList.add('tutorial-activityInstruction');
@@ -273,11 +282,97 @@ export function renderTutorial(): void {
     activityInstructionTitle.textContent = 'Program';
     const activityInstructionContent = document.createElement('div');
     activityInstructionContent.classList.add('instruction-stack-content');
-    renderInstructionStack(activityInstructionContent, yourProgram, null);
+    renderInstructionStack(activityInstructionContent, yourProgram, yourSystem.pc);
     activityInstructionStack.append(activityInstructionTitle, activityInstructionContent);
 
-    activityInstructionSection.append(activityInstructionStack);
+    const customizeHost = document.createElement('div');
+    customizeHost.classList.add('tutorial-activityCustomize');
+    const customizeButton = document.createElement('button');
+    customizeButton.classList.add('customizeProgram-button')
+    customizeButton.dataset.action = 'customize';
+    customizeButton.textContent = 'Customize Program';
+    customizeHost.append(customizeButton);
+
+    const activityControls = document.createElement('div');
+    activityControls.classList.add('tutorial-activityControls');
+
+    for (const [action, label] of [
+        ['step', 'Step'],
+        ['previous', 'Previous'],
+        ['reset', 'Reset'],
+    ] as const) {
+        const button = document.createElement('button');
+        button.dataset.action = action;
+        button.textContent = label;
+        activityControls.append(button);
+    }
+
+    const statusText = document.createElement('p');
+    statusText.classList.add('tutorial-activityStatus');
+    statusText.textContent = 'Good Luck!';
+
+    const gamesSentence = document.createElement('p');
+    gamesSentence.classList.add('tutorial-activityGamesSentence');
+    gamesSentence.textContent = 'How about a harder challenge now? Try out more of these in the games page';
+    gamesSentence.hidden = true;
+
+    activityInstructionSection.append(
+        activityInstructionStack,
+        customizeHost,
+        activityControls,
+        statusText,
+        gamesSentence,
+    );
+    
     activitySection.append(activityCaches, activityInstructionSection);
+
+    let isEditing = false;
+    const programEditor = new ProgramEditor(activityInstructionContent);
+
+    const activityController = new SimulatorController(
+        yourSystem,
+        yourMemory,
+        yourProgram.map((line) => line.instruction),
+        new Map(),
+        () => {
+            renderYourCache();
+            if (!isEditing) {
+                renderInstructionStack(activityInstructionContent, yourProgram, yourSystem.pc);
+            }
+
+            const matchesTarget = yourCache.sets.every((set, setIndex) =>
+                set.every((line, wayIndex) =>
+                    line.state === targetCache.sets[setIndex][wayIndex].state
+                )
+            );
+            statusText.textContent = matchesTarget ? 'Well Done!' : 'Good Luck!';
+            gamesSentence.hidden = !matchesTarget;
+        },
+    );
+
+    activityController.bind(activityInstructionSection, {
+        customize: () => {
+            if (!isEditing) {
+                isEditing = true;
+                programEditor.open(yourProgram);
+                if (customizeButton) customizeButton.textContent = 'Confirm';
+                return;
+            }
+
+            const result = parseProgram(programEditor.editor.value);
+            if (!result.ok) {
+                programEditor.showErrors(result.error, result.program);
+                return;
+            }
+
+            yourProgram = result.program;
+            activityController.setProgram(result.program.map((line) => line.instruction));
+            isEditing = false;
+            if (customizeButton) customizeButton.textContent = 'Customize Program';
+            programEditor.close();
+            renderInstructionStack(activityInstructionContent, yourProgram, yourSystem.pc);
+        },
+    });
 
     tutorialPage.append(
         title, 
