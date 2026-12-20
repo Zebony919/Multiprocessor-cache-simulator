@@ -137,7 +137,8 @@ gamesNavButton!.addEventListener('click', () => {
 })
 
 const stepButton = document.getElementById("step");
-stepButton!.addEventListener('click', () => {
+
+function stepProgram() {
     // Move Cache through one step in the program
     dependencies.context.systems.forEach((system) => {
         const curStep = system.step();
@@ -147,15 +148,15 @@ stepButton!.addEventListener('click', () => {
             dependencies.rerender();
         }
     });
-});
+}
 
-const resetButton = document.getElementById("reset");
-resetButton!.addEventListener('click', () => {
-    resetSimulator(dependencies.context);
+stepButton!.addEventListener('click', () => {
+    stepProgram();
 });
 
 const previousButton = document.getElementById("previous");
-previousButton!.addEventListener('click', () => {
+
+function previousProgram() {
     // move back one step in the program by resetting and running n - 1 steps
     const stepsToReplay = Math.max(0, dependencies.context.systems[0].pc - 1);
 
@@ -169,10 +170,20 @@ previousButton!.addEventListener('click', () => {
     }
 
     dependencies.rerender();
-})
+}   
+
+previousButton!.addEventListener('click', () => {
+    previousProgram();
+});
+
+const resetButton = document.getElementById("reset");
+resetButton!.addEventListener('click', () => {
+    resetSimulator(dependencies.context);
+});
 
 const msiButton = document.getElementById("msiActive");
-msiButton!.addEventListener('click', () => {
+
+function msiLogic() {
     msiButton!.id = 'msiActive';
     mesiButton!.id = 'mesi';
     mosiButton!.id = 'mosi';
@@ -180,10 +191,15 @@ msiButton!.addEventListener('click', () => {
 
     dependencies.context.systems[0].changeProtocol('MSI');
     resetSimulator(dependencies.context);
+}
+
+msiButton!.addEventListener('click', () => {
+    msiLogic();
 });
 
 const mesiButton = document.getElementById("mesi");
-mesiButton!.addEventListener('click', () => {
+
+function mesiLogic() {
     msiButton!.id = 'msi';
     mesiButton!.id = 'mesiActive';
     mosiButton!.id = 'mosi';
@@ -191,10 +207,15 @@ mesiButton!.addEventListener('click', () => {
 
     dependencies.context.systems[0].changeProtocol('MESI');
     resetSimulator(dependencies.context);
+};
+
+mesiButton!.addEventListener('click', () => {
+    mesiLogic();
 });
 
 const mosiButton = document.getElementById("mosi");
-mosiButton!.addEventListener('click', () => {
+
+function mosiLogic() {
     msiButton!.id = 'msi';
     mesiButton!.id = 'mesi';
     mosiButton!.id = 'mosiActive';
@@ -202,10 +223,15 @@ mosiButton!.addEventListener('click', () => {
 
     dependencies.context.systems[0].changeProtocol('MOSI');
     resetSimulator(dependencies.context);
+};
+
+mosiButton!.addEventListener('click', () => {
+    mosiLogic();
 });
 
 const moesiButton = document.getElementById("moesi");
-moesiButton!.addEventListener('click', () => {
+
+function moesiLogic() {
     msiButton!.id = 'msi';
     mesiButton!.id = 'mesi';
     mosiButton!.id = 'mosi';
@@ -213,6 +239,10 @@ moesiButton!.addEventListener('click', () => {
 
     dependencies.context.systems[0].changeProtocol('MOESI');
     resetSimulator(dependencies.context);
+};
+
+moesiButton!.addEventListener('click', () => {
+    moesiLogic();
 });
 
 const programStack = document.getElementById("instructions");
@@ -220,7 +250,7 @@ const customizeProgram = document.getElementById("customizeProgram-button");
 let isEditingProgram = false;
 const programEditor = programStack ? new ProgramEditor(programStack) : null;
 
-customizeProgram!.addEventListener('click', () => {
+function customizeProgramLogic() {
     disableButtons();
 
     if (!isEditingProgram) {
@@ -245,4 +275,35 @@ customizeProgram!.addEventListener('click', () => {
     customizeProgram!.classList.remove('confirm');
     customizeProgram!.classList.add('customizeProgram-button');
     resetSimulator(dependencies.context);
+};
+
+customizeProgram!.addEventListener('click', () => {
+    customizeProgramLogic();
 })
+
+document.addEventListener('keydown', (event: KeyboardEvent) => {
+    event.preventDefault();
+
+    if (event.key == 'c') {
+        customizeProgramLogic();
+    }
+
+    if (isEditingProgram) return;
+
+
+    if (event.key == 'ArrowRight') {
+        stepProgram();
+    } else if (event.key == 'ArrowLeft') {
+        previousProgram();
+    } else if (event.key == 'r') {
+        resetSimulator(dependencies.context);
+    } else if (event.key == '1') {
+        msiLogic();
+    } else if (event.key == '2') {
+        mesiLogic();
+    } else if (event.key == '3') {
+        mosiLogic();
+    } else if (event.key == '4') {
+        moesiLogic();
+    }
+});

@@ -44,7 +44,6 @@ function addSliderFormField(
     return input;
 }
 
-export let numCaches = 4;
 const newCacheForm = document.getElementById("newCacheForm");
 const formWrapperElement = document.getElementById("newCacheFormWrapper");
 const editFormWrapperElement = document.getElementById("editCacheFormWrapper");
@@ -114,7 +113,6 @@ export function removeCache(id: number): void {
     dependencies.context.systems.forEach((system) => {
         system.removeCache(id);
     });
-    numCaches--;
 }
 
 const cancelButton = document.createElement("button");
@@ -145,13 +143,13 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     const numOfSets = Number(formData.get("Num. Sets"));
     const numOfWays = Number(formData.get("Num. Ways"));
     const blocksize = Number(formData.get("Blocksize"));
+    const numCaches = dependencies.context.systems[0].getNumCaches();
 
     const newCache = new SetAssociativeCache(numCaches, dependencies.context.memory, blocksize, numOfSets, numOfWays);
     
     dependencies.context.systems.forEach((system) => {
         system.addCache(newCache);
     })
-    numCaches++;
 
     newCacheForm.classList.remove('is-open');
     dependencies.reset();

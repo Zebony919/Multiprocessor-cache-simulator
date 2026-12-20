@@ -244,6 +244,10 @@ export class System {
         this.writeBacks = 0;
     }
 
+    public getNumCaches(): number {
+        return this.caches.length;
+    }
+
     public addEventList(event: Event[]): void {
         this.allEvents[this.allEvents.length] = event;
     }

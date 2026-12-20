@@ -1,5 +1,4 @@
-import { type Op } from './system.ts';
-import { numCaches } from '../ui/formBuilder.ts';
+import { type Op, System } from './system.ts';
 
 export type Line = {
     valid: boolean;
@@ -10,6 +9,11 @@ export type Line = {
 export type errorLine = {
     index: number;
     errors: string[];
+};
+
+let dependencies: System[];
+export function initializeProgramParser(systems: System[]): void {
+    dependencies = systems;
 };
 
 function isIntegerString(value: string): boolean {
@@ -38,6 +42,7 @@ export function parseProgram(program: string): { ok: boolean, error: errorLine[]
             lineErrors.push("Invalid Format");
         }
 
+        const numCaches = dependencies[0].getNumCaches();
         const cacheId = Number(variable[1]);
         if (!Number.isInteger(cacheId) || cacheId < 0 || cacheId >= numCaches) {
             lineErrors.push("CacheId must be for one of the existing caches");

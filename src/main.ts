@@ -3,8 +3,8 @@ import { Memory } from './logic/memory.ts';
 import { System } from './logic/system.ts';
 import { type ProtocolType } from './logic/protocols.ts';
 import { type CacheRenderActions, render } from './ui/renders.ts';
-import { numCaches, renderForm, removeCache, initializeForms } from './ui/formBuilder.ts';
-import type { Line } from './logic/programParser.ts'
+import { renderForm, removeCache, initializeForms } from './ui/formBuilder.ts';
+import { type Line, initializeProgramParser } from './logic/programParser.ts'
 import { enableButtons, initializeControls, resetSimulator } from './ui/controls.ts';
 import { renderTutorial } from './ui/tutorialRender.ts';
 
@@ -40,11 +40,11 @@ export const MOSImemory = new Memory();
 export const MESImemory = new Memory();
 export const MOESImemory = new Memory();
 
-const system = new System(numCaches, memory, protocol);
-const MSISystem = new System(numCaches, MSImemory, 'MSI');
-const MOSISystem = new System(numCaches, MOSImemory, 'MOSI');
-const MESISystem = new System(numCaches, MESImemory, 'MESI');
-const MOESISystem = new System(numCaches, MOESImemory, 'MOESI');
+const system = new System(defaultNumCaches, memory, protocol);
+const MSISystem = new System(defaultNumCaches, MSImemory, 'MSI');
+const MOSISystem = new System(defaultNumCaches, MOSImemory, 'MOSI');
+const MESISystem = new System(defaultNumCaches, MESImemory, 'MESI');
+const MOESISystem = new System(defaultNumCaches, MOESImemory, 'MOESI');
 
 export const systems: System[] = [
     system,
@@ -111,6 +111,8 @@ initializeForms({
     rerender: () => render(null, renderContext, cacheActions),
     reset: () => resetSimulator(renderContext),
 });
+
+initializeProgramParser(renderContext.systems)
 
 // Default Values for system
 systems.forEach((system) => {

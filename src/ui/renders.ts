@@ -1,5 +1,4 @@
 import { type RenderContext } from './types.ts';
-import { numCaches } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type Event, type StepResult, System } from '../logic/system.ts';
 import { type Memory } from '../logic/memory.ts';
@@ -104,6 +103,7 @@ export function render(curStep: StepResult | null, context: RenderContext, cache
     const cacheDiv = document.getElementById("caches");
     cacheDiv!.replaceChildren();
 
+    const numCaches = context.systems[0].getNumCaches()
     for (let id = 0; id < numCaches; id++) {
         const cache = context.systems[0].fetchCache(id);
         cacheDiv!.appendChild(renderCache(id, cache, {
