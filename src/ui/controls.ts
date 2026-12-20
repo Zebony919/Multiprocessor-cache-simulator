@@ -288,7 +288,9 @@ document.addEventListener('keydown', (event: KeyboardEvent) => {
         event.ctrlKey || event.shiftKey || event.altKey
     )) return;
 
-    if (event.key == 'c') {
+    const key = event.key.toLowerCase();
+
+    if (key == 'c') {
         event.preventDefault();
         customizeProgramLogic();
     } 
@@ -301,19 +303,19 @@ document.addEventListener('keydown', (event: KeyboardEvent) => {
     } else if (event.key == 'ArrowLeft') {
         event.preventDefault();
         previousProgram();
-    } else if (event.key == 'r') {
+    } else if (key == 'r') {
         event.preventDefault();
         resetSimulator(dependencies.context);
-    } else if (event.key == '1') {
+    } else if (key == '1') {
         event.preventDefault();
         msiLogic();
-    } else if (event.key == '2') {
+    } else if (key == '2') {
         event.preventDefault();
         mesiLogic();
-    } else if (event.key == '3') {
+    } else if (key == '3') {
         event.preventDefault();
         mosiLogic();
-    } else if (event.key == '4') {
+    } else if (key == '4') {
         event.preventDefault();
         moesiLogic();
     }

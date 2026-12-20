@@ -7,6 +7,7 @@ import { renderForm, removeCache, initializeForms } from './ui/formBuilder.ts';
 import { type Line, initializeProgramParser } from './logic/programParser.ts'
 import { enableButtons, initializeControls, resetSimulator } from './ui/controls.ts';
 import { renderTutorial } from './ui/tutorialRender.ts';
+import { renderInformation } from './ui/informationRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
 export let memorySize = 0x0020;
@@ -142,5 +143,5 @@ render(
 );
 
 // Remove this to have home page as default again
-showPage('tutorial');
-renderTutorial(renderContext);
+showPage('information');
+renderInformation();

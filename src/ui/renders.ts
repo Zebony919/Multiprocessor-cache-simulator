@@ -25,7 +25,7 @@ export function hexAddress(address: number): String {
     }
 };
 
-function scrollWithin(container: HTMLElement, target: HTMLElement): void {
+export function scrollWithin(container: HTMLElement, target: HTMLElement): void {
     const containerRect = container.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     const visibleTop = containerRect.top + container.clientTop;

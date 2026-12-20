@@ -1,17 +1,5 @@
 import { type Line, type errorLine } from '../logic/programParser.ts';
-
-function scrollWithin(container: HTMLElement, target: HTMLElement): void {
-    const containerRect = container.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const visibleTop = containerRect.top + container.clientTop;
-    const visibleBottom = visibleTop + container.clientHeight;
-
-    if (targetRect.top < visibleTop) {
-        container.scrollTop -= visibleTop - targetRect.top;
-    } else if (targetRect.bottom > visibleBottom) {
-        container.scrollTop += targetRect.bottom - visibleBottom;
-    }
-}
+import { scrollWithin } from './renders.ts';
 
 function formatAddress(address: number): string {
     if (address < 0x0010) return `0x000${address.toString(16).toUpperCase()}`;

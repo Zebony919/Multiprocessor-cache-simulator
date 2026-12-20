@@ -100,6 +100,73 @@ export function renderInformation(): void {
     const mainContainer = document.createElement('div');
     mainContainer.classList.add('dropdown-container');
 
+    // Keyboard Controls
+    const controls = document.createElement('details');
+    controls.classList.add('dropdown');
+
+    const controlsTitle = document.createElement('summary');
+    controlsTitle.classList.add('dropdown-title');
+    controlsTitle.textContent = 'Keyboard Controls';
+
+    const controlsContent = document.createElement('div');
+    controlsContent.classList.add('dropdown-content');
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        'Right Arrow (->): ',
+        'Go to next instruction in program' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        'Left Arrow (<-): ',
+        'Go to previous instruction in program' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        '1: ',
+        'Switch coherence protocol to MSI' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        '2: ',
+        'Switch coherence protocol to MESI' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        '3: ',
+        'Switch coherence protocol to MOSI' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        '4: ',
+        'Switch coherence protocol to MOESI' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        'C: ',
+        'Customize/Confirm Program' 
+    );
+
+    createTextWithLabel(
+        false,
+        controlsContent,
+        'R: ',
+        'Reset Simulator' 
+    );
+
     // Terminology
     const terminology = document.createElement('details');
     terminology.classList.add('dropdown');
@@ -442,14 +509,14 @@ export function renderInformation(): void {
 
     createTextWithLabel(true, stateContent, '', '(Plan to add a table of the states described here, and their behavior in each protocol to make it easier to visualize and understand)');
 
-
+    controls.append(controlsTitle, controlsContent);
     terminology.append(terminologyTitle, terminologyContent);
     eventStatements.append(eventTitle, eventContent);
     bus.append(busTitle, busContent);
     coherenceProtocols.append(coherenceTitle, coherenceContent);
     states.append(stateTitle, stateContent);
 
-    mainContainer.append(terminology, eventStatements, bus, coherenceProtocols, states);
+    mainContainer.append(controls, terminology, eventStatements, bus, coherenceProtocols, states);
     mainContainer.style.margin = '50px';
     informationPage.append(pageTitle, mainContainer);
 }
