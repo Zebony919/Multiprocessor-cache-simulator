@@ -1,12 +1,12 @@
+import { type RenderContext} from './types.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { Memory } from '../logic/memory.ts';
 import { System } from '../logic/system.ts';
 import { ProgramEditor } from './programEditor.ts';
-import { type Line } from '../logic/programEditor.ts';
-import { parseProgram } from '../logic/programEditor.ts';
+import { type Line } from '../logic/programParser.ts';
+import { parseProgram } from '../logic/programParser.ts';
 import { SimulatorController } from './simulatorController.ts';
-import { type RenderContext, 
-         renderCache, 
+import { renderCache, 
          renderInstructionStack, 
          renderMemoryStack, 
          renderEventLog, 

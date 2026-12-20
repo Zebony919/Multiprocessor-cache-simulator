@@ -1,15 +1,10 @@
-import { type RenderContext, render, setCacheActionsDisabled } from './renders.ts';
+import { type RenderContext, type ControlsDependencies } from './types.ts';
+import { setCacheActionsDisabled } from './renders.ts';
 import { ProgramEditor } from './programEditor.ts';
-import { type Line, parseProgram } from '../logic/programEditor.ts';
+import { type Line, parseProgram } from '../logic/programParser.ts';
 import { renderInformation } from './informationRender.ts';
 import { renderTutorial } from './tutorialRender.ts';
 import { renderGames } from './gamesRender.ts';
-
-export interface ControlsDependencies {
-    context: RenderContext;
-    showPage: (page: 'home' | 'information' | 'tutorial' | 'games') => void;
-    updateProgram: (program: Line[]) => void;
-}
 
 let dependencies: ControlsDependencies;
 export function initializeControls(inputDependencies: ControlsDependencies): void {
@@ -34,7 +29,7 @@ export function resetSimulator(context: RenderContext) {
         system.load(context.program.map((line) => line.instruction));
     });
 
-    render(null, context);
+    dependencies.rerender();
 }
 
 export function enableButtons(): void {
@@ -112,7 +107,7 @@ function disableButtons(): void {
 const homeNavButton = document.getElementById("home-render");
 homeNavButton!.addEventListener('click', () => {
     dependencies.showPage('home');
-    render(null, dependencies.context);
+    dependencies.rerender();
 })
 
 const informationNavButton = document.getElementById("information-render");
@@ -141,7 +136,7 @@ stepButton!.addEventListener('click', () => {
 
         if (curStep != null) {
             system.addEventList(curStep.events);
-            render(curStep, dependencies.context);
+            dependencies.rerender();
         }
     });
 });
@@ -165,7 +160,7 @@ previousButton!.addEventListener('click', () => {
         });
     }
 
-    render(null, dependencies.context);
+    dependencies.rerender();
 })
 
 const msiButton = document.getElementById("msiActive");

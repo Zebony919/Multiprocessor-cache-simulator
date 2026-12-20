@@ -1,7 +1,14 @@
-import { memory, systems } from '../main.ts';
+import { type RenderContext, type formDependencies } from './types.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
-import { render } from './renders.ts';
-import { resetSimulator } from './controls.ts';
+
+let dependencies: formDependencies;
+export function initializeForms(input: formDependencies): void {
+    dependencies = {
+        context: input.context,
+        rerender: input.rerender,
+        reset: input.reset,
+    };
+};
 
 function addSliderFormField(
     parent: HTMLElement,
@@ -54,7 +61,7 @@ if (!(editFormWrapperElement instanceof HTMLFormElement)) {
     throw new Error("Missing #editCacheFormWrapper form");
 }
 
-export function renderForm(title: string, submitText: string, cache?: SetAssociativeCache): void {
+export function renderForm(title: string, submitText: string, formContext: RenderContext, cache?: SetAssociativeCache): void {
     const targetForm = cache ? editFormWrapper : formWrapper;
     const inactiveForm = cache ? formWrapper : editFormWrapper;
     inactiveForm.replaceChildren();
@@ -98,13 +105,13 @@ export function renderForm(title: string, submitText: string, cache?: SetAssocia
 
     targetForm.appendChild(formButtonDiv);
     newCacheForm!.classList.add('is-open');
-    render(null);
+    dependencies.rerender();
 }
 
 export function removeCache(id: number): void {
-    if (!systems[0].fetchCache(id)) return;
+    if (!dependencies.context.systems[0].fetchCache(id)) return;
 
-    systems.forEach((system) => {
+    dependencies.context.systems.forEach((system) => {
         system.removeCache(id);
     });
     numCaches--;
@@ -124,7 +131,7 @@ const editFormWrapper = editFormWrapperElement;
 
 const addCacheButton = document.getElementById("addCache");
 addCacheButton?.addEventListener('click', () => {
-    renderForm("New Cache", "Add new cache");
+    renderForm("New Cache", "Add new cache", dependencies.context);
 })
 
 cancelButton.addEventListener('click', () => {
@@ -139,16 +146,16 @@ formWrapper.addEventListener('submit', (event: SubmitEvent) => {
     const numOfWays = Number(formData.get("Num. Ways"));
     const blocksize = Number(formData.get("Blocksize"));
 
-    const newCache = new SetAssociativeCache(numCaches, memory, blocksize, numOfSets, numOfWays);
+    const newCache = new SetAssociativeCache(numCaches, dependencies.context.memory, blocksize, numOfSets, numOfWays);
     
-    systems.forEach((system) => {
+    dependencies.context.systems.forEach((system) => {
         system.addCache(newCache);
     })
     numCaches++;
 
     newCacheForm.classList.remove('is-open');
-    resetSimulator();
-    render(null);
+    dependencies.reset();
+    dependencies.rerender();
 })
 
 editFormWrapper.addEventListener('submit', (event: SubmitEvent) => {
@@ -165,7 +172,7 @@ editFormWrapper.addEventListener('submit', (event: SubmitEvent) => {
     const numOfWays = Number(formData.get("Num. Ways"));
     const blocksize = Number(formData.get("Blocksize"));
 
-    systems.forEach((system) => {
+    dependencies.context.systems.forEach((system) => {
         const cache = system.fetchCache(cacheId);
         if (!cache || cache.cacheId !== cacheId) {
             throw new RangeError(`Cache ${cacheId} does not exist`);
@@ -175,6 +182,6 @@ editFormWrapper.addEventListener('submit', (event: SubmitEvent) => {
     })
 
     newCacheForm.classList.remove('is-open');
-    resetSimulator();
-    render(null);
+    dependencies.reset();
+    dependencies.rerender();
 })

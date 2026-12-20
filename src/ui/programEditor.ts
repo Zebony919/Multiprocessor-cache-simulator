@@ -1,4 +1,4 @@
-import { type Line, type errorLine } from '../logic/programEditor.ts';
+import { type Line, type errorLine } from '../logic/programParser.ts';
 
 function formatAddress(address: number): string {
     if (address < 0x0010) return `0x000${address.toString(16).toUpperCase()}`;

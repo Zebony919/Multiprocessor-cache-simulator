@@ -1,11 +1,11 @@
 import './styles/main.css'
 import { Memory } from './logic/memory.ts';
-import { System, type Op } from './logic/system.ts';
+import { System } from './logic/system.ts';
 import { type ProtocolType } from './logic/protocols.ts';
-import { render } from './ui/renders.ts';
-import { numCaches } from './ui/formBuilder.ts';
-import type { Line } from './logic/programEditor.ts'
-import { enableButtons, initializeControls } from './ui/controls.ts';
+import { type CacheRenderActions, render } from './ui/renders.ts';
+import { numCaches, renderForm, removeCache, initializeForms } from './ui/formBuilder.ts';
+import type { Line } from './logic/programParser.ts'
+import { enableButtons, initializeControls, resetSimulator } from './ui/controls.ts';
 import { renderTutorial } from './ui/tutorialRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
@@ -70,14 +70,6 @@ const pages = {
 
 type Page = keyof typeof pages;
 
-initializeControls({
-    context: renderContext,
-    showPage,
-    updateProgram,
-});
-
-function nullRender() { return null };
-
 export function showPage(activePage: Page): void {
     for (const [name, element] of Object.entries(pages)) {
         element!.hidden = name !== activePage;
@@ -93,6 +85,32 @@ export function updateProgram(newProgram: Line[]): void {
 
     enableButtons();
 }
+
+const cacheActions: CacheRenderActions = {
+    onEdit(cache) {
+        renderForm('Edit Cache', 'Submit', renderContext, cache)
+    },
+
+    onRemove(id) {
+        removeCache(id);
+        resetSimulator(renderContext);
+        render(null, renderContext, cacheActions);
+    }
+}
+
+initializeControls({
+    context: renderContext,
+    showPage,
+    updateProgram,
+    rerender: () => render(null, renderContext, cacheActions),
+    reset: () => resetSimulator(renderContext),
+});
+
+initializeForms({
+    context: renderContext,
+    rerender: () => render(null, renderContext, cacheActions),
+    reset: () => resetSimulator(renderContext),
+});
 
 // Default Values for system
 systems.forEach((system) => {
@@ -112,6 +130,7 @@ systems.forEach((system) => {
 render(
     null,
     renderContext,
+    cacheActions,
 );
 
 // Remove this to have home page as default again

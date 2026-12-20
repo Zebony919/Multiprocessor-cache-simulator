@@ -1,9 +1,9 @@
-import { numCaches, removeCache, renderForm } from './formBuilder.ts';
+import { type RenderContext } from './types.ts';
+import { numCaches } from './formBuilder.ts';
 import { SetAssociativeCache } from '../logic/cache.ts';
 import { type Event, type StepResult, System } from '../logic/system.ts';
 import { type Memory } from '../logic/memory.ts';
-import { type Line } from '../logic/programEditor.ts';
-import { resetSimulator } from './controls.ts';
+import { type Line } from '../logic/programParser.ts';
 
 let cacheActionsDisabled = false;
 
@@ -94,14 +94,12 @@ export function updateMetricsSummary(systems: System[], summaryContainer?: HTMLE
     if (mostWriteBacks) mostWriteBacks.textContent = `${summaries[2][0]}: ${summaries[2][1]}`;
 };
 
-export interface RenderContext {
-    memorySize: number,
-    memory: Memory,
-    systems: System[],
-    program: Line[],
-};
+export interface CacheRenderActions {
+    onEdit?: (cache: SetAssociativeCache) => void;
+    onRemove?: (id: number) => void;
+}
 
-export function render(curStep: StepResult | null, context: RenderContext): void {
+export function render(curStep: StepResult | null, context: RenderContext, cacheActions: CacheRenderActions): void {
     // Render current step of whole application
     // Caches Render
     const cacheDiv = document.getElementById("caches");
@@ -110,12 +108,8 @@ export function render(curStep: StepResult | null, context: RenderContext): void
     for (let id = 0; id < numCaches; id++) {
         const cache = context.systems[0].fetchCache(id);
         cacheDiv!.appendChild(renderCache(id, cache, {
-            onEdit: (cache) => renderForm('Edit Cache', 'Submit', cache),
-            onRemove: () => {
-                removeCache(id);
-                resetSimulator;
-                render(null, context);
-            },
+            onEdit: cacheActions.onEdit,
+            onRemove: cacheActions.onRemove,
         }));
     }
 
@@ -133,11 +127,6 @@ export function render(curStep: StepResult | null, context: RenderContext): void
     const metricsContent = document.getElementById("metricsContent");
     if (metricsContent) renderMetricsTable(metricsContent, context.systems);
 };
-
-export interface CacheRenderActions {
-    onEdit?: (cache: SetAssociativeCache) => void;
-    onRemove?: (id: number) => void;
-}
 
 export function renderCache(
     id: number, 
