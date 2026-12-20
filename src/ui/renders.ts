@@ -11,7 +11,6 @@ export function setCacheActionsDisabled(disabled: boolean): void {
     cacheActionsDisabled = disabled;
     document.querySelectorAll<HTMLButtonElement>('#editCache, #removeCache').forEach((button) => {
         button.disabled = disabled;
-        button.classList.toggle('disable', disabled);
     });
 }
 
@@ -152,7 +151,6 @@ export function renderCache(
     editCacheButton.id = "editCache";
     editCacheButton.textContent = "Edit";
     editCacheButton.disabled = cacheActionsDisabled;
-    editCacheButton.classList.toggle('disable', cacheActionsDisabled);
 
     editCacheButton.addEventListener('click', () => actions?.onEdit);
     cacheButtons.appendChild(editCacheButton);
@@ -161,7 +159,6 @@ export function renderCache(
     removeCacheButton.id = "removeCache";
     removeCacheButton.textContent = "x";
     removeCacheButton.disabled = cacheActionsDisabled;
-    removeCacheButton.classList.toggle('disable', cacheActionsDisabled);
 
     removeCacheButton.addEventListener('click', () => actions?.onRemove)
     cacheButtons.appendChild(removeCacheButton);

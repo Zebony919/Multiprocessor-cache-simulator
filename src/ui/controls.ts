@@ -36,72 +36,80 @@ export function enableButtons(): void {
     setCacheActionsDisabled(false);
 
     const stepButton = document.getElementById('step') as HTMLButtonElement;
-    stepButton.classList.remove('disable');
     stepButton!.disabled = false;
 
     const previousButton = document.getElementById('previous') as HTMLButtonElement;
-    previousButton.classList.remove('disable');
     previousButton!.disabled = false;
 
     const resetButton = document.getElementById('reset') as HTMLButtonElement;
-    resetButton.classList.remove('disable');
     resetButton!.disabled = false;
 
     const msiButton = document.querySelector<HTMLButtonElement>('#msi, #msiActive');
-    msiButton!.classList.remove('disable');
     msiButton!.disabled = false;
 
     const mesiButton = document.querySelector<HTMLButtonElement>('#mesi, #mesiActive');
-    mesiButton!.classList.remove('disable');
     mesiButton!.disabled = false;
 
     const mosiButton = document.querySelector<HTMLButtonElement>('#mosi, #mosiActive');
-    mosiButton!.classList.remove('disable');
     mosiButton!.disabled = false;
 
     const moesiButton = document.querySelector<HTMLButtonElement>('#moesi, #moesiActive');
-    moesiButton!.classList.remove('disable');
     moesiButton!.disabled = false;
 
     const addNewCacheButton = document.querySelector<HTMLButtonElement>('#addCache');
-    addNewCacheButton!.classList.remove('disable');
     addNewCacheButton!.disabled = false;
+
+    const homeNavButton = document.querySelector<HTMLButtonElement>('#home-render');
+    homeNavButton!.disabled = false;
+
+    const infoNavButton = document.querySelector<HTMLButtonElement>('#information-render');
+    infoNavButton!.disabled = false;
+
+    const tutorialNavButton = document.querySelector<HTMLButtonElement>('#tutorial-render');
+    tutorialNavButton!.disabled = false;
+
+    const gameNavButton = document.querySelector<HTMLButtonElement>('#games-render');
+    gameNavButton!.disabled = false;
 };
 
 function disableButtons(): void {
     setCacheActionsDisabled(true);
 
     const stepButton = document.getElementById('step') as HTMLButtonElement;
-    stepButton.classList.add('disable');
     stepButton!.disabled = true;
 
     const previousButton = document.getElementById('previous') as HTMLButtonElement;
-    previousButton.classList.add('disable');
     previousButton!.disabled = true;
 
     const resetButton = document.getElementById('reset') as HTMLButtonElement;
-    resetButton.classList.add('disable');
     resetButton!.disabled = true;
 
     const msiButton = document.querySelector<HTMLButtonElement>('#msi, #msiActive');
-    msiButton!.classList.add('disable');
     msiButton!.disabled = true;
 
     const mesiButton = document.querySelector<HTMLButtonElement>('#mesi, #mesiActive');
-    mesiButton!.classList.add('disable');
     mesiButton!.disabled = true;
 
     const mosiButton = document.querySelector<HTMLButtonElement>('#mosi, #mosiActive');
-    mosiButton!.classList.add('disable');
     mosiButton!.disabled = true;
 
     const moesiButton = document.querySelector<HTMLButtonElement>('#moesi, #moesiActive');
-    moesiButton!.classList.add('disable');
     moesiButton!.disabled = true;
 
     const addNewCacheButton = document.querySelector<HTMLButtonElement>('#addCache');
-    addNewCacheButton!.classList.add('disable');
     addNewCacheButton!.disabled = true;
+
+    const homeNavButton = document.querySelector<HTMLButtonElement>('#home-render');
+    homeNavButton!.disabled = true;
+
+    const infoNavButton = document.querySelector<HTMLButtonElement>('#information-render');
+    infoNavButton!.disabled = true;
+
+    const tutorialNavButton = document.querySelector<HTMLButtonElement>('#tutorial-render');
+    tutorialNavButton!.disabled = true;
+
+    const gameNavButton = document.querySelector<HTMLButtonElement>('#games-render');
+    gameNavButton!.disabled = true;
 };
 
 const homeNavButton = document.getElementById("home-render");
