@@ -1,5 +1,18 @@
 import { type Line, type errorLine } from '../logic/programParser.ts';
 
+function scrollWithin(container: HTMLElement, target: HTMLElement): void {
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const visibleTop = containerRect.top + container.clientTop;
+    const visibleBottom = visibleTop + container.clientHeight;
+
+    if (targetRect.top < visibleTop) {
+        container.scrollTop -= visibleTop - targetRect.top;
+    } else if (targetRect.bottom > visibleBottom) {
+        container.scrollTop += targetRect.bottom - visibleBottom;
+    }
+}
+
 function formatAddress(address: number): string {
     if (address < 0x0010) return `0x000${address.toString(16).toUpperCase()}`;
     if (address < 0x0100) return `0x00${address.toString(16).toUpperCase()}`;
@@ -82,9 +95,12 @@ export class ProgramEditor {
             line.valid ? [] : [line.lineNumber ?? index + 1]
         );
 
+        let firstInvalidLine: HTMLElement | null = null;
+
         for (let i = 0; i < invalidLineNumbers.length; i++) {
             const invalidLine = document.createElement('div');
             invalidLine.classList.add('invalid-line');
+            firstInvalidLine ??= invalidLine;
 
             const lineIndex = document.createElement('p');
             lineIndex.textContent = `Line ${invalidLineNumbers[i]}`;
@@ -101,6 +117,8 @@ export class ProgramEditor {
             invalidLine.append(lineIndex, lineErrors);
             this.errorInformation.append(invalidLine);
         }
+
+        if (firstInvalidLine) scrollWithin(this.host, firstInvalidLine);
     }
 
     private updateLineNumberGutter(): void {

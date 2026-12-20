@@ -282,28 +282,39 @@ customizeProgram!.addEventListener('click', () => {
 })
 
 document.addEventListener('keydown', (event: KeyboardEvent) => {
-    event.preventDefault();
+    const activePage = dependencies.getActivePage();
+
+    if (activePage != 'home' || (
+        event.ctrlKey || event.shiftKey || event.altKey
+    )) return;
 
     if (event.key == 'c') {
+        event.preventDefault();
         customizeProgramLogic();
-    }
+    } 
 
     if (isEditingProgram) return;
 
-
     if (event.key == 'ArrowRight') {
+        event.preventDefault();
         stepProgram();
     } else if (event.key == 'ArrowLeft') {
+        event.preventDefault();
         previousProgram();
     } else if (event.key == 'r') {
+        event.preventDefault();
         resetSimulator(dependencies.context);
     } else if (event.key == '1') {
+        event.preventDefault();
         msiLogic();
     } else if (event.key == '2') {
+        event.preventDefault();
         mesiLogic();
     } else if (event.key == '3') {
+        event.preventDefault();
         mosiLogic();
     } else if (event.key == '4') {
+        event.preventDefault();
         moesiLogic();
     }
 });

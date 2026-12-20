@@ -68,13 +68,18 @@ const pages = {
     games: document.getElementById('games-page'),
 };
 
-type Page = keyof typeof pages;
+export type Page = keyof typeof pages;
 
 export function showPage(activePage: Page): void {
     for (const [name, element] of Object.entries(pages)) {
         element!.hidden = name !== activePage;
     }
-}
+};
+
+export function getActivePage(): Page | undefined {
+    const activeEntry = Object.entries(pages).find(([_, element]) => element && !element.hidden);
+    return activeEntry?.[0] as Page | undefined;
+};
 
 export function updateProgram(newProgram: Line[]): void {
     program = [];
@@ -84,7 +89,7 @@ export function updateProgram(newProgram: Line[]): void {
     }
 
     enableButtons();
-}
+};
 
 const cacheActions: CacheRenderActions = {
     onEdit(cache) {
@@ -101,6 +106,7 @@ const cacheActions: CacheRenderActions = {
 initializeControls({
     context: renderContext,
     showPage,
+    getActivePage,
     updateProgram,
     rerender: () => render(null, renderContext, cacheActions),
     reset: () => resetSimulator(renderContext),
