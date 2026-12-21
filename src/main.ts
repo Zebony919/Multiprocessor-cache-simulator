@@ -8,9 +8,10 @@ import { type Line, initializeProgramParser } from './logic/programParser.ts'
 import { enableButtons, initializeControls, resetSimulator } from './ui/controls.ts';
 import { renderTutorial } from './ui/pages/tutorialRender.ts';
 import { renderInformation } from './ui/pages/informationRender.ts';
+import { renderGames } from './ui/pages/gamesRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
-export let memorySize = 0x1000;
+export let memorySize = 0x0100;
 export let defaultNumCaches = 4;
 export let program: Line[] = [
     { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
@@ -143,5 +144,5 @@ render(
 );
 
 // Remove this to have home page as default again
-showPage('tutorial');
-renderTutorial(renderContext);
+showPage('games');
+renderGames();

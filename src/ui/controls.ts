@@ -4,7 +4,7 @@ import { ProgramEditor } from './programEditor.ts';
 import { type Line, parseProgram } from '../logic/programParser.ts';
 import { renderInformation } from './pages/informationRender.ts';
 import { renderTutorial } from './pages/tutorialRender.ts';
-import { renderGames } from './gamesRender.ts';
+import { renderGames } from './pages/gamesRender.ts';
 
 let dependencies: ControlsDependencies;
 export function initializeControls(inputDependencies: ControlsDependencies): void {

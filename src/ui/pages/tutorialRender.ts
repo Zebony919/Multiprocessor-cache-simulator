@@ -119,11 +119,11 @@ export function renderTutorial(context: RenderContext): void {
         Now that have a better understanding of each key component of the simulation, let's give you a challenge with 
         them. Edit the program below so that the cache on the top matches the cache displayed below it. It doesn't 
         matter at which point in your program the caches match, just that you can get your cache to a specific state. 
-        You can assume every address in main memory is set to 0 before starting.
+        You can assume every address in main memory is set to 0 before starting, and that your cache has an ID of 0.
     `;
 
     const reminder = `
-        (If you need a refresher on how addresses are split and assigned to cachelines have a look at Cache Address 
+        (If you need a refresher on how addresses are split and assigned to cachelines have a look at the Cache Address 
         section of the information page)
     `
 

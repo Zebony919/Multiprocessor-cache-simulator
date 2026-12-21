@@ -50,8 +50,8 @@ export function parseProgram(program: string): { ok: boolean, error: errorLine[]
         }
 
         const address = Number(variable[2]);
-        if (!Number.isInteger(address) || address < 0 || address >= dependencies.memorySize) {
-            lineErrors.push("Address out of bounds (Must be between 0x0000 to 0x1000)");
+        if (!Number.isInteger(address) || address < 0 || address > dependencies.memorySize) {
+            lineErrors.push(`Address out of bounds (Must be between 0x0000 to 0x0100)`);
         }
 
         if (type == 'W') {
