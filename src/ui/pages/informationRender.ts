@@ -86,6 +86,26 @@ const ownedText = `
     Owned cache line is evicted instead of on every Snoop Read/Write for a cache line in the Modified State.
 `;
 
+const cacheAddressText1 = `
+    Every address is split into three parts first, which are Offset, Index, and Tag. These parts are assigned a number of bits each depending 
+    on the dimensions of the cache they are used on where Offset = log2(blockSize), Index = log2(SetSize), Tag = Remaining bits = (Total Bits - 
+    OffsetBits - IndexBits).
+`;
+
+const cacheAddressText2 = `
+    So, for example, if we have a cache with two sets and a blockSize of four, Offset will be given 2 bits, Index will be given 1 bit, and Tag 
+    will be given the remaining 13 bits where they each grab the rightmost bits in order. For an address, say 0x0004, it would be split up like 
+    so: Offset = 00, Index = 1, Tag = 0 since 0x0004 is 0...0 0100 in bits. This is equivalent to saying the address 0x0004 is assigned to position Set 1 at block 0 in the cache with 
+    a tag of 0 to differentiate it from any other addresses assigned to this cache line too. Here are some more examples of addresses being split 
+    with the same cache dimensions to help with enforcing how they are split.
+`;
+
+const cacheAddressText3 = `
+    It’s also sometimes easier to expand the hexadecimal format of the address into bits to see exactly where they are split. For example, 0x0010 
+    has the tag 2 because when splitting the address bit pattern 0000 0000 0001 0000, we see the offset takes the rightmost two bits, the index takes 
+    the next rightmost 1 bit, leaving the tag with 0 0000 0000 0010, giving the value 2.
+`;
+
 export function renderInformation(): void {
     const informationPage = document.getElementById('information-page');
     if (!informationPage) return;
@@ -509,14 +529,46 @@ export function renderInformation(): void {
 
     createTextWithLabel(true, stateContent, '', '(Plan to add a table of the states described here, and their behavior in each protocol to make it easier to visualize and understand)');
 
+    // Cache Addresses
+    const cacheAddress = document.createElement('details');
+    cacheAddress.classList.add('dropdown');
+
+    const cacheAddressTitle = document.createElement('summary');
+    cacheAddressTitle.classList.add('dropdown-title');
+    cacheAddressTitle.textContent = 'Cache Address'
+
+    const cacheAddressContent = document.createElement('div');
+
+    createTextWithLabel(false, cacheAddressContent, '', cacheAddressText1);
+    breakLine(cacheAddressContent);
+    createTextWithLabel(false, cacheAddressContent, '', cacheAddressText2);
+    breakLine(cacheAddressContent);
+
+    createListWithLabel(
+        cacheAddressContent,
+        'Addresses: ',
+        [
+            '0x0000 => Offset = 00, Index = 0, Tag = 0',
+            '0x0010 => Offset = 00, Index = 0, Tag = 2',
+            '0x0100 => Offset = 00, Index = 0, Tag = 32',
+            '0x1000 => Offset = 00, Index = 0, Tag = 512',
+            '0x0111 => Offset = 01, Index = 0, Tag = 34',
+            '0x0343 => Offset = 11, Index = 0, Tag = 104',
+        ]
+    );
+
+    breakLine(cacheAddressContent);
+    createTextWithLabel(false, cacheAddressContent, '', cacheAddressText3);
+
     controls.append(controlsTitle, controlsContent);
     terminology.append(terminologyTitle, terminologyContent);
     eventStatements.append(eventTitle, eventContent);
     bus.append(busTitle, busContent);
     coherenceProtocols.append(coherenceTitle, coherenceContent);
     states.append(stateTitle, stateContent);
+    cacheAddress.append(cacheAddressTitle, cacheAddressContent);
 
-    mainContainer.append(controls, terminology, eventStatements, bus, coherenceProtocols, states);
+    mainContainer.append(controls, terminology, eventStatements, bus, coherenceProtocols, states, cacheAddress);
     mainContainer.style.margin = '50px';
     informationPage.append(pageTitle, mainContainer);
 }

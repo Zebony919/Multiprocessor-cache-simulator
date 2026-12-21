@@ -1,18 +1,18 @@
-import { type RenderContext} from './types.ts';
-import { SetAssociativeCache } from '../logic/cache.ts';
-import { Memory } from '../logic/memory.ts';
-import { System } from '../logic/system.ts';
-import { ProgramEditor } from './programEditor.ts';
-import { type Line } from '../logic/programParser.ts';
-import { parseProgram } from '../logic/programParser.ts';
-import { SimulatorController } from './simulatorController.ts';
+import { type RenderContext} from '../types.ts';
+import { SetAssociativeCache } from '../../logic/cache.ts';
+import { Memory } from '../../logic/memory.ts';
+import { System } from '../../logic/system.ts';
+import { ProgramEditor } from '../programEditor.ts';
+import { type Line } from '../../logic/programParser.ts';
+import { parseProgram } from '../../logic/programParser.ts';
+import { SimulatorController } from '../simulatorController.ts';
 import { renderCache, 
          renderInstructionStack, 
          renderMemoryStack, 
          renderEventLog, 
          renderMetricsTable, 
          updateMetricsSummary 
-} from './renders.ts';
+} from '../renders.ts';
 
 export function renderTutorial(context: RenderContext): void {
     const tutorialMemory = new Memory();
@@ -51,6 +51,7 @@ export function renderTutorial(context: RenderContext): void {
     const targetCache = new SetAssociativeCache(2, targetMemory, 4, 2, 2);
     targetCache.sets[0][0].state = 'S';
     targetCache.sets[0][1].state = 'S';
+    targetCache.sets[0][1].tag = 1;
     const targetSystem = new System(0, targetMemory, 'MSI');
     targetSystem.addCache(targetCache);
 
@@ -106,19 +107,24 @@ export function renderTutorial(context: RenderContext): void {
         states, read/write values, write-back to main memory, etc. For a better explanation for what each 
         event log statement means, have a look at the information page for the 'Event Log Statements' drop 
         down box.
-    `
+    `;
 
     const metricsText = `
         The metrics table gives you an easy way to compare the four protocols side by side. It keeps 
         track of cache hits, cache misses, and write-backs as you step through your program and shows 
         which protocols have the highest value for each metric.
-    `
+    `;
 
     const programGameText = `
         Now that have a better understanding of each key component of the simulation, let's give you a challenge with 
         them. Edit the program below so that the cache on the top matches the cache displayed below it. It doesn't 
         matter at which point in your program the caches match, just that you can get your cache to a specific state. 
         You can assume every address in main memory is set to 0 before starting.
+    `;
+
+    const reminder = `
+        (If you need a refresher on how addresses are split and assigned to cachelines have a look at Cache Address 
+        section of the information page)
     `
 
     const tutorialPage = document.getElementById('tutorial-page');
@@ -253,6 +259,10 @@ export function renderTutorial(context: RenderContext): void {
     programGameIntro.textContent = programGameText;
     programGameIntro.classList.add('tutorial-programGameIntro');
 
+    const reminderText = document.createElement('p');
+    reminderText.textContent = reminder;
+    reminderText.classList.add('tutorial-reminder');
+
     const activitySection = document.createElement('div');
     activitySection.classList.add('tutorial-activity');
 
@@ -346,9 +356,15 @@ export function renderTutorial(context: RenderContext): void {
                 renderInstructionStack(activityInstructionContent, yourProgram, yourSystem.pc);
             }
 
-            const matchesTarget = yourCache.sets.every((set, setIndex) =>
+            const readsAddress0008 = yourProgram.some((line) =>
+                line.valid &&
+                line.instruction.type === 'R' &&
+                line.instruction.address === 0x0008
+            );
+            const matchesTarget = readsAddress0008 && yourCache.sets.every((set, setIndex) =>
                 set.every((line, wayIndex) =>
-                    line.state === targetCache.sets[setIndex][wayIndex].state
+                    line.state === targetCache.sets[setIndex][wayIndex].state &&
+                    line.tag === targetCache.sets[setIndex][wayIndex].tag
                 )
             );
             statusText.textContent = matchesTarget ? 'Well Done!' : 'Good Luck!';
@@ -387,6 +403,7 @@ export function renderTutorial(context: RenderContext): void {
         stackContainer, 
         eventMetricsContainer, 
         programGameIntro, 
-        activitySection
+        reminderText,
+        activitySection,
     );
 }

@@ -6,11 +6,11 @@ import { type CacheRenderActions, render } from './ui/renders.ts';
 import { renderForm, removeCache, initializeForms } from './ui/formBuilder.ts';
 import { type Line, initializeProgramParser } from './logic/programParser.ts'
 import { enableButtons, initializeControls, resetSimulator } from './ui/controls.ts';
-import { renderTutorial } from './ui/tutorialRender.ts';
-import { renderInformation } from './ui/informationRender.ts';
+import { renderTutorial } from './ui/pages/tutorialRender.ts';
+import { renderInformation } from './ui/pages/informationRender.ts';
 
 export let protocol: ProtocolType = 'MSI';
-export let memorySize = 0x0020;
+export let memorySize = 0x1000;
 export let defaultNumCaches = 4;
 export let program: Line[] = [
     { valid: true, instruction: { cacheId: 0, type: 'R', address: 0x0000 } },
@@ -119,7 +119,7 @@ initializeForms({
     reset: () => resetSimulator(renderContext),
 });
 
-initializeProgramParser(renderContext.systems)
+initializeProgramParser(renderContext)
 
 // Default Values for system
 systems.forEach((system) => {
@@ -143,5 +143,5 @@ render(
 );
 
 // Remove this to have home page as default again
-showPage('information');
-renderInformation();
+showPage('tutorial');
+renderTutorial(renderContext);

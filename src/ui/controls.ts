@@ -2,8 +2,8 @@ import { type RenderContext, type ControlsDependencies } from './types.ts';
 import { setCacheActionsDisabled } from './renders.ts';
 import { ProgramEditor } from './programEditor.ts';
 import { type Line, parseProgram } from '../logic/programParser.ts';
-import { renderInformation } from './informationRender.ts';
-import { renderTutorial } from './tutorialRender.ts';
+import { renderInformation } from './pages/informationRender.ts';
+import { renderTutorial } from './pages/tutorialRender.ts';
 import { renderGames } from './gamesRender.ts';
 
 let dependencies: ControlsDependencies;

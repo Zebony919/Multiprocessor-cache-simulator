@@ -1,3 +1,4 @@
+import { type RenderContext } from '../ui/types.ts';
 import { type Op, System } from './system.ts';
 
 export type Line = {
@@ -11,9 +12,9 @@ export type errorLine = {
     errors: string[];
 };
 
-let dependencies: System[];
-export function initializeProgramParser(systems: System[]): void {
-    dependencies = systems;
+let dependencies: RenderContext;
+export function initializeProgramParser(context: RenderContext): void {
+    dependencies = context;
 };
 
 function isIntegerString(value: string): boolean {
@@ -42,15 +43,15 @@ export function parseProgram(program: string): { ok: boolean, error: errorLine[]
             lineErrors.push("Invalid Format");
         }
 
-        const numCaches = dependencies[0].getNumCaches();
+        const numCaches = dependencies.systems[0].getNumCaches();
         const cacheId = Number(variable[1]);
         if (!Number.isInteger(cacheId) || cacheId < 0 || cacheId >= numCaches) {
             lineErrors.push("CacheId must be for one of the existing caches");
         }
 
         const address = Number(variable[2]);
-        if (!Number.isInteger(address) || address < 0 || address > 0xFF) {
-            lineErrors.push("Address out of bounds");
+        if (!Number.isInteger(address) || address < 0 || address >= dependencies.memorySize) {
+            lineErrors.push("Address out of bounds (Must be between 0x0000 to 0x1000)");
         }
 
         if (type == 'W') {
